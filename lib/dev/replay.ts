@@ -1,13 +1,14 @@
 /**
- * Replays recorded Olostep exchanges and LLM outputs (tests/fixtures/recorded/<domain>/), so
- * contract tests run the real pipeline against real responses with no network and no credits.
+ * Replays recorded Olostep exchanges and LLM outputs (tests/fixtures/recorded/<domain>/) so the
+ * real pipeline runs against real responses with no network and no credits. Used by the contract
+ * tests, `npm run wrapped:replay`, and the app's demo mode (WRAPPED_DEMO=1).
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { LlmProvider } from '../../lib/llm/types';
-import type { FetchLike } from '../../lib/olostep/client';
-import { err, ok } from '../../lib/result';
-import type { RecordedExchange, RecordedLlmCall } from '../../scripts/recorder';
+import type { LlmProvider } from '../llm/types';
+import type { FetchLike } from '../olostep/client';
+import { err, ok } from '../result';
+import type { RecordedExchange, RecordedLlmCall } from './recording';
 
 export interface Recording {
   domain: string;
@@ -16,7 +17,7 @@ export interface Recording {
   llm: RecordedLlmCall[];
 }
 
-export const RECORDED_DIR = join(import.meta.dirname, '..', 'fixtures', 'recorded');
+export const RECORDED_DIR = join(process.cwd(), 'tests', 'fixtures', 'recorded');
 
 export function loadRecording(domain: string): Recording {
   const read = <T>(file: string): T =>
@@ -40,7 +41,11 @@ function requestKey(method: string, path: string, body: unknown, query: Record<s
  * order (the last one repeats, e.g. crawl status polls). Unknown requests get a 404 and are listed
  * in `misses`, so a test can assert the pipeline asked for nothing new.
  */
-export function replayFetch(exchanges: readonly RecordedExchange[]): {
+export function replayFetch(
+  exchanges: readonly RecordedExchange[],
+  /** Simulated latency per request, so demo progress looks like a real run. */
+  latencyMs: (method: string, path: string, body: unknown) => number = () => 0,
+): {
   fetch: FetchLike;
   misses: string[];
   calls: string[];
@@ -59,6 +64,8 @@ export function replayFetch(exchanges: readonly RecordedExchange[]): {
     const body = typeof init.body === 'string' ? JSON.parse(init.body) : null;
     const key = requestKey(init.method ?? 'GET', path, body, Object.fromEntries(parsed.searchParams));
     calls.push(key);
+    const delay = latencyMs(init.method ?? 'GET', path, body);
+    if (delay > 0) await new Promise((resolve) => setTimeout(resolve, delay));
     const queue = queues.get(key);
     const next = queue && queue.length > 1 ? queue.shift() : queue?.[0];
     if (!next) {

@@ -11,7 +11,7 @@ import { silentLogger } from '../../lib/log/logger';
 import { createOlostepClient } from '../../lib/olostep/client';
 import { runWrapped } from '../../lib/pipeline/run';
 import { parseStartupUrl } from '../../lib/validation/url';
-import { RECORDED_DIR, loadRecording, replayFetch, replayLlm } from '../helpers/replay';
+import { RECORDED_DIR, loadRecording, replayFetch, replayLlm } from '../../lib/dev/replay';
 
 const domains = existsSync(RECORDED_DIR)
   ? readdirSync(RECORDED_DIR).filter((d) => existsSync(join(RECORDED_DIR, d, 'llm.json')))

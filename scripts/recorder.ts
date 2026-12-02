@@ -3,18 +3,10 @@
  * written. GEO parser output carries a large `raw_response` field we never read; it is dropped
  * to keep fixtures small (noted in tests/fixtures/README.md).
  */
+import type { RecordedExchange, RecordedLlmCall } from '../lib/dev/recording';
 import type { LlmProvider } from '../lib/llm/types';
 import type { FetchLike } from '../lib/olostep/client';
 import { isTranslatedPath } from '../lib/pipeline/parse/urls';
-
-export interface RecordedExchange {
-  method: string;
-  path: string;
-  query: Record<string, string>;
-  requestBody: unknown;
-  status: number;
-  responseBody: unknown;
-}
 
 function slimResponse(body: unknown): unknown {
   if (!body || typeof body !== 'object') return body;
@@ -67,14 +59,6 @@ export function recordingFetch(inner: FetchLike, sink: RecordedExchange[]): Fetc
   };
 }
 
-export interface RecordedLlmCall {
-  task: string;
-  ok: boolean;
-  /** The structured output (or the error), never the prompt: prompts carry whole pages. */
-  output: unknown;
-  usage?: { inputTokens: number; outputTokens: number };
-}
-
 /** Wraps an LLM provider and records each call's task and output for contract tests. */
 export function recordingLlm(inner: LlmProvider, sink: RecordedLlmCall[]): LlmProvider {
   return {
@@ -91,3 +75,5 @@ export function recordingLlm(inner: LlmProvider, sink: RecordedLlmCall[]): LlmPr
     },
   };
 }
+
+export type { RecordedExchange, RecordedLlmCall };

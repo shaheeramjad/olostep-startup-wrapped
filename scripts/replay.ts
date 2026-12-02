@@ -19,7 +19,7 @@ import { silentLogger } from '../lib/log/logger';
 import { createOlostepClient } from '../lib/olostep/client';
 import { runWrapped } from '../lib/pipeline/run';
 import { parseStartupUrl } from '../lib/validation/url';
-import { loadRecording, replayFetch, replayLlm } from '../tests/helpers/replay';
+import { loadRecording, replayFetch, replayLlm } from '../lib/dev/replay';
 
 const domain = process.argv.slice(2).find((arg) => !arg.startsWith('--'));
 const liveRoast = process.argv.includes('--live-roast');
