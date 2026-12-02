@@ -69,6 +69,8 @@ export async function runWrapped(
 ): Promise<Result<Wrapped, RunError>> {
   const id = request.id ?? randomUUID();
   const startedAt = deps.now();
+  // Durations use one monotonic clock; deps.now() is for dates and can be pinned (demo, tests).
+  const started = performance.now();
   const year = request.year ?? startedAt.getUTCFullYear();
   const logger = deps.logger.child({ jobId: id, domain: request.site.domain });
   const ledger = new UsageLedger();
@@ -95,7 +97,7 @@ export async function runWrapped(
   ): Promise<Result<T, StepFailure>> {
     if (fatal) return err({ step: name, state: 'skipped', detail: 'run stopped', note: STEP_NOTES[name] });
     emit(name, 'running');
-    const started = Date.now();
+    const stepStarted = performance.now();
     let result: Result<T, StepFailure>;
     try {
       result = await fn();
@@ -104,7 +106,7 @@ export async function runWrapped(
       result = err(toStepFailure(name, error, signal));
     }
     const state: StepState = result.ok ? 'done' : result.error.state;
-    const durationMs = Date.now() - started;
+    const durationMs = Math.round(performance.now() - stepStarted);
     timings.push({ step: name, state, durationMs });
     emit(name, state);
     logger.info('step finished', {
@@ -200,7 +202,10 @@ export async function runWrapped(
   };
 
   // 4. The roast, with whatever time is left (at least 10 s).
-  const remainingMs = Math.max(10_000, limits.deadlineSeconds * 1000 - (Date.now() - startedAt.getTime()));
+  const remainingMs = Math.max(
+    10_000,
+    Math.round(limits.deadlineSeconds * 1000 - (performance.now() - started)),
+  );
   const roastSignal = AbortSignal.timeout(remainingMs);
   const roast = await step(
     'roast',
@@ -230,7 +235,7 @@ export async function runWrapped(
       llmCostUsd: ledger.llmCostUsd,
     },
     timings,
-    durationMs: Date.now() - startedAt.getTime(),
+    durationMs: Math.round(performance.now() - started),
   };
   logger.info('wrapped finished', {
     status: wrapped.status,
