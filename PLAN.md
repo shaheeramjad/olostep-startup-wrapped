@@ -1,6 +1,6 @@
 # Startup Wrapped: plan
 
-Status: Phase 1 (plan, conventions, theme). Written 2026-12-01. Numbers marked *measured* come from
+Status: Phase 1 approved 2026-12-02 (decisions in section 9). Written 2026-12-01. Numbers marked *measured* come from
 live calls made on that date; everything else is an estimate to be measured in Phase 2.
 
 ## 1. What we are building, and for whom
@@ -197,28 +197,16 @@ happy path against fakes). The recorded fixtures come from the Phase 2 runs.
 Credit budget for the build: Phase 2 runs 3 Wrapped (~330 credits), Phase 5 runs 10 (~1,100). No more
 than 10 real generations at a time without asking.
 
-## 9. Open questions
+## 9. Decisions (answered 2026-12-02)
 
-1. **Primary colour.** The brief names `#635BFF` (logo purple) as the brand colour. Today olostep.com uses
-   `#1369E6` blue for its primary buttons and its app icon, and `#635BFF` only for tab borders. I recommend
-   blue `#1369E6` as the single accent and no purple. Confirm?
-2. **Logo.** The brief says to ask for it. Official files downloaded from olostep.com already exist in
-   another local project (wordmark SVG in navy `#0A2540`, blue app icon PNG at 256 px). Use those, or send
-   others? A larger icon (512 px+) would help the story image.
-3. **AI-engine access.** Gemini's parser returns 403 `approval_required` for this account, and Perplexity
-   timed out (504) on the one call I tried. Can you ask Olostep to enable the Gemini parser? Until then,
-   the card shows ChatGPT reliably and the other engines when they answer.
-4. **SDK.** I recommend our own small client over the `olostep` npm SDK (reasons in CONVENTIONS.md). Okay?
-5. **Keys for Phase 2.** Reuse the existing local `OLOSTEP_API_KEY` and `ANTHROPIC_API_KEY` in this
-   project's git-ignored `.env.local`, or add separate keys for this project? (Today's ~5-credit probes
-   used the existing Olostep key, never printed.)
-6. **GitHub.** The `gh` CLI is not installed and the GitHub connector failed to connect. Should I create the
-   repo `startup-wrapped` under your account once you install `gh` (or fix the connector), or will you create
-   it and give me the remote?
-7. **Credit budget.** ~108 credits per new Wrapped, worst case ~12,500 per day at the 100/day cap. Keep the
-   defaults (50 pages, 2 searches, 3 questions per engine), or start leaner?
-8. **Retention and links.** Results are kept 90 days, and the slug is `<domain>-<6 chars>` (for example
-   `/w/linear-app-k3f9qa`), so an old shared link never changes. A repeat request within 7 days returns
-   the same Wrapped. Okay?
-9. **Vercel plan.** The job model needs functions of up to 300 s. Fluid Compute allows this; which plan
-   will this run on?
+| # | Question | Decision |
+| --- | --- | --- |
+| 1 | Primary colour | Blue `#1369E6` as the only accent; purple `#635BFF` is not used. |
+| 2 | Logo | The official olostep.com files: `public/brand/olostep-wordmark.svg` (navy) and `public/brand/olostep-icon-256.png` (blue icon). Never redrawn or recoloured. |
+| 3 | AI engines | Build ChatGPT, Perplexity and Gemini, each succeeding or failing on its own. Gemini parser access has been requested from Olostep; until it is approved the card shows the engines that answered. |
+| 4 | Olostep client | Our own small client in `lib/olostep/client.ts`, following the house rules; method names mirror the SDK. ADR 0002. |
+| 5 | Keys | Existing local keys copied into the git-ignored `.env.local`. |
+| 6 | GitHub | `github.com/shaheeramjad/olostep-startup-wrapped`, to be transferred to the `olostep-api` org later. |
+| 7 | Credit budget | Defaults kept: 50 pages, 2 searches, 3 questions per engine (~108 credits per new Wrapped). |
+| 8 | Links | `/w/<domain>-<6 chars>`, kept 90 days; a repeat request within 7 days returns the same Wrapped. |
+| 9 | Hosting | Vercel Hobby (free) for now, possibly Olostep's plan later. Function `maxDuration` 300 s with Fluid Compute, to be confirmed on Hobby in Phase 4; the pipeline deadline is configurable via env so it can be lowered if needed. |
