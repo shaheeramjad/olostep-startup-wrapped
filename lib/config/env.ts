@@ -11,6 +11,19 @@ const envSchema = z.object({
   ANTHROPIC_API_KEY: z.string().trim().optional(),
   LLM_MODEL: z.string().trim().min(1).default('claude-haiku-5-5'),
   BLOCKED_DOMAINS: z.string().optional(),
+  /** Upstash Redis REST credentials. Without them the app uses an in-process store (local only). */
+  UPSTASH_REDIS_REST_URL: z.string().trim().url().optional(),
+  UPSTASH_REDIS_REST_TOKEN: z.string().trim().optional(),
+  /** Key namespace in Redis, so one database can serve several deployments. */
+  STORE_PREFIX: z
+    .string()
+    .trim()
+    .regex(/^[a-z0-9-]{1,20}$/)
+    .default('sw'),
+  /** Salt for hashing client IPs before rate limiting. Required in production. */
+  IP_HASH_SALT: z.string().trim().optional(),
+  /** Bearer token for /api/admin/usage. Unset: the endpoint answers 404. */
+  ADMIN_SECRET: z.string().trim().min(16).optional(),
   LOG_LEVEL: z.enum(['debug', 'info', 'warn', 'error']).default('info'),
 });
 export type ServerEnv = z.infer<typeof envSchema>;

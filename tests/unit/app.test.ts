@@ -23,6 +23,7 @@ import {
   shareText,
   shortDomain,
 } from '../../lib/share/text';
+import { MemoryRateLimiter } from '../../lib/limits/rateLimit';
 import { MemoryStore } from '../../lib/store/memory';
 import { themeCss } from '../../lib/theme/css';
 import { color } from '../../lib/theme/tokens';
@@ -63,12 +64,18 @@ function wrappedFixture(overrides: Partial<Wrapped['cards']> = {}): Wrapped {
   };
 }
 
-function services(run: JobServices['run'] = async () => ok(wrappedFixture())) {
+function services(
+  run: JobServices['run'] = async () => ok(wrappedFixture()),
+  limits: Partial<typeof DEFAULT_LIMITS> = {},
+) {
   const scheduled: (() => Promise<void>)[] = [];
   const store = new MemoryStore(() => NOW.getTime());
   const svc: JobServices = {
     store,
-    limits: DEFAULT_LIMITS,
+    limits: { ...DEFAULT_LIMITS, ...limits },
+    limiter: new MemoryRateLimiter(limits.perIpPerHour ?? DEFAULT_LIMITS.perIpPerHour, 3600, () =>
+      NOW.getTime(),
+    ),
     blocklist: ['x.com'],
     resolve: async () => ['93.184.216.34'],
     now: () => NOW,

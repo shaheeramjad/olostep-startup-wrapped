@@ -9,7 +9,10 @@ import type { LlmProvider } from '../llm/types';
 import { createLogger, type Logger } from '../log/logger';
 import { createOlostepClient, type FetchLike } from '../olostep/client';
 import { runWrapped } from '../pipeline/run';
+import { Redis } from '@upstash/redis';
+import { MemoryRateLimiter, UpstashRateLimiter, noRateLimit, type RateLimiter } from '../limits/rateLimit';
 import { MemoryStore } from '../store/memory';
+import { UpstashStore } from '../store/upstash';
 import type { Store } from '../store/types';
 import { parseBlocklist } from '../validation/blocklist';
 import { randomSlugId, type JobServices } from './service';
@@ -24,6 +27,10 @@ import { randomSlugId, type JobServices } from './service';
 
 export interface AppServices extends JobServices {
   demo: boolean;
+  /** Salt for hashing client IPs (lib/limits/ip.ts). */
+  ipSalt: string;
+  /** Bearer token for /api/admin/usage; null disables the endpoint. */
+  adminSecret: string | null;
 }
 
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
@@ -67,8 +74,25 @@ function build(): AppServices {
   const demo = process.env.WRAPPED_DEMO === '1';
   if (demo) logger.warn('demo mode: replaying recorded runs, no live Olostep or LLM calls');
 
-  // Phase 4 adds the Upstash store; the memory store keeps state in this process only.
-  const store: Store = new MemoryStore();
+  const upstash =
+    env.UPSTASH_REDIS_REST_URL && env.UPSTASH_REDIS_REST_TOKEN
+      ? new Redis({ url: env.UPSTASH_REDIS_REST_URL, token: env.UPSTASH_REDIS_REST_TOKEN })
+      : null;
+  const store: Store = upstash ? new UpstashStore(upstash, env.STORE_PREFIX) : new MemoryStore();
+  const limiter: RateLimiter =
+    limits.perIpPerHour === 0
+      ? noRateLimit
+      : upstash
+        ? UpstashRateLimiter.create(upstash, limits.perIpPerHour, 3600, env.STORE_PREFIX)
+        : new MemoryRateLimiter(limits.perIpPerHour, 3600);
+  if (!upstash && process.env.VERCEL) {
+    // Each serverless instance would have its own memory: progress polls and caching would break.
+    logger.error(
+      'no Upstash credentials on Vercel: falling back to an in-process store, which will not work across instances',
+    );
+  }
+  if (!env.IP_HASH_SALT && process.env.VERCEL)
+    logger.warn('IP_HASH_SALT is not set: IP hashes use a default salt');
   const olostep = createOlostepClient({
     apiKey: env.OLOSTEP_API_KEY,
     baseUrl: env.OLOSTEP_API_BASE_URL || undefined,
@@ -89,6 +113,9 @@ function build(): AppServices {
       : (request, onProgress) =>
           runWrapped(request, { olostep, llm, logger, now: () => new Date() }, limits, onProgress),
     logger,
+    limiter,
+    ipSalt: env.IP_HASH_SALT ?? 'startup-wrapped-dev-salt',
+    adminSecret: env.ADMIN_SECRET ?? null,
   };
 }
 

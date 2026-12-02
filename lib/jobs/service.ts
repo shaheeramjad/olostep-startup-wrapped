@@ -1,7 +1,9 @@
 import { randomBytes } from 'node:crypto';
 import { z } from 'zod';
 import type { Limits } from '../config/limits';
+import type { RateLimiter } from '../limits/rateLimit';
 import type { Logger } from '../log/logger';
+import { recordFinished, recordStarted, reserveDailySlot, usageOf } from '../usage/daily';
 import { err, ok, type Result } from '../result';
 import type { RunError, WrappedRequest } from '../pipeline/run';
 import type { ProgressEvent, Wrapped } from '../pipeline/types';
@@ -28,16 +30,41 @@ export interface JobServices {
     onProgress: (event: ProgressEvent) => void,
   ) => Promise<Result<Wrapped, RunError>>;
   logger: Logger;
+  /** New Wrapped per IP per hour. */
+  limiter: RateLimiter;
 }
 
-export type StartErrorCode = 'invalid_input' | 'busy' | UrlErrorCode;
+export type StartErrorCode = 'invalid_input' | 'busy' | 'rate_limited' | 'daily_cap' | UrlErrorCode;
 
 export interface StartError {
   code: StartErrorCode;
   message: string;
   /** HTTP status for the route. */
-  status: 400 | 409;
+  status: 400 | 409 | 429;
+  /** For 429s: when trying again makes sense. */
+  retryAfterSeconds?: number;
 }
+
+/** Who is asking, as far as limits are concerned: a salted hash of their IP (lib/limits/ip.ts). */
+export interface Requester {
+  key: string;
+}
+
+/** "about 20 minutes", "about an hour", "about 7 hours": waits read better rounded. */
+export function aboutDuration(seconds: number): string {
+  const minutes = Math.max(1, Math.ceil(seconds / 60));
+  if (minutes < 55) return `about ${minutes} ${minutes === 1 ? 'minute' : 'minutes'}`;
+  const hours = Math.round(minutes / 60);
+  return hours <= 1 ? 'about an hour' : `about ${hours} hours`;
+}
+
+const secondsUntilUtcMidnight = (now: Date) =>
+  Math.max(
+    1,
+    Math.ceil(
+      (Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1) - now.getTime()) / 1000,
+    ),
+  );
 
 export interface Started {
   slug: string;
@@ -104,6 +131,7 @@ async function reusable(services: JobServices, domain: string): Promise<Started 
 export async function startWrapped(
   services: JobServices,
   body: unknown,
+  requester: Requester = { key: 'unknown' },
 ): Promise<Result<Started, StartError>> {
   const input = startRequestSchema.safeParse(body);
   if (!input.success) {
@@ -120,8 +148,22 @@ export async function startWrapped(
   if (!site.ok) return err({ code: site.error.code, message: site.error.message, status: 400 });
   const { domain } = site.value;
 
+  // Reusing a fresh or running Wrapped costs nothing, so limits only apply below this line.
   const existing = await reusable(services, domain);
   if (existing) return ok(existing);
+
+  const { perIpPerHour, dailyNewWrapped } = services.limits;
+  if (perIpPerHour > 0) {
+    const limit = await services.limiter.check(requester.key);
+    if (!limit.allowed) {
+      return err({
+        code: 'rate_limited',
+        message: `You’ve made ${perIpPerHour} Wrapped in the last hour. Try again in ${aboutDuration(limit.retryAfterSeconds)}.`,
+        status: 429,
+        retryAfterSeconds: limit.retryAfterSeconds,
+      });
+    }
+  }
 
   if (!(await services.store.acquireLock(lockKey(domain), services.limits.deadlineSeconds + 60))) {
     // Someone started this domain a moment ago; join their run if its record is there yet.
@@ -131,6 +173,17 @@ export async function startWrapped(
       code: 'busy',
       message: 'Someone just started this one. Try again in a few seconds.',
       status: 409,
+    });
+  }
+
+  if (dailyNewWrapped > 0 && !(await reserveDailySlot(services.store, services.now(), dailyNewWrapped))) {
+    await services.store.releaseLock(lockKey(domain));
+    services.logger.warn('daily cap reached', { cap: dailyNewWrapped });
+    return err({
+      code: 'daily_cap',
+      message: `We make up to ${dailyNewWrapped} new Wrapped a day to keep costs in check. New ones open again in ${aboutDuration(secondsUntilUtcMidnight(services.now()))}.`,
+      status: 429,
+      retryAfterSeconds: secondsUntilUtcMidnight(services.now()),
     });
   }
 
@@ -151,10 +204,26 @@ export async function startWrapped(
   };
   await services.store.putRecord(record, days(services.limits.retentionDays));
   await services.store.setLatestSlug(domain, record.slug, days(services.limits.cacheDays));
+  await recordStarted(services.store, services.now());
   services.schedule(() =>
     executeJob(services, record, { site: site.value, name: record.input.name, handle: record.input.handle }),
   );
   return ok({ slug: record.slug, cached: false });
+}
+
+/** Per-day totals. Accounting must never break a job, so failures are logged, not thrown. */
+async function recordUsage(
+  services: JobServices,
+  outcome: 'completed' | 'failed',
+  usage: { credits: number; llmCostUsd: number },
+): Promise<void> {
+  try {
+    await recordFinished(services.store, services.now(), outcome, usage);
+  } catch (error) {
+    services.logger.error('usage write failed', {
+      error: error instanceof Error ? error.message : String(error),
+    });
+  }
 }
 
 /** Runs the pipeline for a started record and stores progress and the outcome. Never throws. */
@@ -186,6 +255,11 @@ export async function executeJob(
       void save({ ...record, steps: { ...record.steps, [event.step]: event.state }, updatedAt: event.at });
     });
     const updatedAt = services.now().toISOString();
+    await recordUsage(
+      services,
+      result.ok ? 'completed' : 'failed',
+      result.ok ? usageOf(result.value) : { credits: result.error.usage.creditsTotal, llmCostUsd: 0 },
+    );
     if (result.ok) {
       await save({ ...record, status: 'complete', wrapped: result.value, updatedAt });
       if (!isWorthCaching(result.value)) await store.clearLatestSlug(record.domain);

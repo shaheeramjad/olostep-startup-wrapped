@@ -21,6 +21,8 @@ export default defineConfig({
     command: `npx next start -p ${PORT}`,
     url: `http://localhost:${PORT}/api/health`,
     reuseExistingServer: false,
-    env: { WRAPPED_DEMO: '1', NEXT_TELEMETRY_DISABLED: '1' },
+    // Locally every client shares one rate-limit key (no proxy header), so the per-IP limit is off
+    // here; the limits have their own unit tests.
+    env: { WRAPPED_DEMO: '1', NEXT_TELEMETRY_DISABLED: '1', WRAPPED_PER_IP_PER_HOUR: '0' },
   },
 });

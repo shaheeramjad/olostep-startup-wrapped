@@ -42,7 +42,9 @@
     "build": "next build",
     "start": "next start",
     "dev:demo": "WRAPPED_DEMO=1 next dev",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:live": "vitest run --config vitest.live.config.ts",
+    "audit:warn": "npm audit --audit-level=high || echo 'audit:warn found issues (non-blocking for now)'"
   },
   "olostep": {
     "docs": "https://docs.olostep.com"
@@ -51,6 +53,8 @@
     "@anthropic-ai/sdk": "^1.16.0",
     "@fontsource/pt-mono": "^5.3.0",
     "@fontsource/roboto": "^5.3.0",
+    "@upstash/ratelimit": "^2.2.4",
+    "@upstash/redis": "^1.41.1",
     "lucide-react": "^1.85.0",
     "next": "^16.4.6",
     "react": "^19.3.1",

@@ -10,6 +10,7 @@ export async function GET() {
       status: 'ok',
       version: pkg.version,
       demo: app.demo,
+      store: app.store.kind,
       olostepKey: Boolean(process.env.OLOSTEP_API_KEY),
       llmKey: Boolean(process.env.ANTHROPIC_API_KEY),
     },

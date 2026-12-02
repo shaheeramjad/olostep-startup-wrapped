@@ -1,0 +1,82 @@
+import type { Wrapped } from '../pipeline/types';
+import type { Store } from '../store/types';
+
+/**
+ * Per-day totals for the admin endpoint and the daily cap: Wrapped started, completed and failed,
+ * Olostep credits spent, and LLM cost (stored in micro-dollars, since counters are integers).
+ * Days are UTC.
+ */
+
+const KEEP_SECONDS = 35 * 24 * 60 * 60;
+const CAP_KEEP_SECONDS = 2 * 24 * 60 * 60;
+
+export const utcDay = (date: Date) => date.toISOString().slice(0, 10);
+
+const key = (day: string, name: string) => `usage:${day}:${name}`;
+export const capKey = (day: string) => `cap:${day}`;
+
+/**
+ * Reserves one new Wrapped against today's cap. Returns false (and gives the slot back) when the
+ * cap is reached. Increment-then-check keeps it correct when requests race.
+ */
+export async function reserveDailySlot(store: Store, now: Date, cap: number): Promise<boolean> {
+  const day = utcDay(now);
+  const used = await store.increment(capKey(day), 1, CAP_KEEP_SECONDS);
+  if (used <= cap) return true;
+  await store.increment(capKey(day), -1, CAP_KEEP_SECONDS);
+  return false;
+}
+
+export async function releaseDailySlot(store: Store, now: Date): Promise<void> {
+  await store.increment(capKey(utcDay(now)), -1, CAP_KEEP_SECONDS);
+}
+
+export async function recordStarted(store: Store, now: Date): Promise<void> {
+  await store.increment(key(utcDay(now), 'started'), 1, KEEP_SECONDS);
+}
+
+export async function recordFinished(
+  store: Store,
+  now: Date,
+  outcome: 'completed' | 'failed',
+  usage: { credits: number; llmCostUsd: number },
+): Promise<void> {
+  const day = utcDay(now);
+  await Promise.all([
+    store.increment(key(day, outcome), 1, KEEP_SECONDS),
+    store.increment(key(day, 'credits'), Math.round(usage.credits), KEEP_SECONDS),
+    store.increment(key(day, 'llm_microusd'), Math.round(usage.llmCostUsd * 1_000_000), KEEP_SECONDS),
+  ]);
+}
+
+export interface DayUsage {
+  day: string;
+  started: number;
+  completed: number;
+  failed: number;
+  credits: number;
+  llmCostUsd: number;
+  /** New Wrapped counted against the daily cap. */
+  capUsed: number;
+}
+
+export async function readUsage(store: Store, now: Date, days: number): Promise<DayUsage[]> {
+  const list = Array.from({ length: days }, (_, i) => utcDay(new Date(now.getTime() - i * 86_400_000)));
+  const names = ['started', 'completed', 'failed', 'credits', 'llm_microusd'];
+  const values = await store.getCounters(
+    list.flatMap((day) => [...names.map((n) => key(day, n)), capKey(day)]),
+  );
+  return list.map((day, i) => {
+    const [started = 0, completed = 0, failed = 0, credits = 0, micro = 0, capUsed = 0] = values.slice(
+      i * 6,
+      i * 6 + 6,
+    );
+    return { day, started, completed, failed, credits, llmCostUsd: micro / 1_000_000, capUsed };
+  });
+}
+
+/** Credits and LLM cost of a finished run, for recordFinished. */
+export const usageOf = (wrapped: Pick<Wrapped, 'usage'>) => ({
+  credits: wrapped.usage.creditsTotal,
+  llmCostUsd: wrapped.usage.llmCostUsd,
+});

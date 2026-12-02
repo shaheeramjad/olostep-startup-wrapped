@@ -13,6 +13,8 @@ export class MemoryStore implements Store {
   private readonly records = new Map<string, Entry<WrappedRecord>>();
   private readonly latest = new Map<string, Entry<string>>();
   private readonly locks = new Map<string, Entry<true>>();
+  private readonly counters = new Map<string, Entry<number>>();
+  readonly kind = 'memory' as const;
 
   constructor(private readonly now: () => number = Date.now) {}
 
@@ -60,5 +62,19 @@ export class MemoryStore implements Store {
 
   async releaseLock(key: string) {
     this.locks.delete(key);
+  }
+
+  async increment(key: string, by: number, ttlSeconds: number) {
+    const entry = this.counters.get(key);
+    if (!entry || entry.expiresAt <= this.now()) {
+      this.write(this.counters, key, by, ttlSeconds);
+      return by;
+    }
+    entry.value += by;
+    return entry.value;
+  }
+
+  async getCounters(keys: readonly string[]) {
+    return keys.map((key) => this.read(this.counters, key) ?? 0);
   }
 }

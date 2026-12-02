@@ -1,13 +1,53 @@
 'use client';
 
-import { ArrowRight, ChevronRight, CircleAlert, LoaderCircle } from 'lucide-react';
+import { ArrowRight, ChevronRight, CircleAlert, Hourglass, LoaderCircle } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useId, useRef, useState, type FormEvent } from 'react';
+import { LINKS } from '@/lib/config/app';
 import { ui } from './ui/styles';
 
 const EXAMPLES = ['resend.com', 'cal.com', 'plausible.io'];
 
-type Status = { state: 'idle' } | { state: 'submitting' } | { state: 'error'; message: string };
+type Status =
+  | { state: 'idle' }
+  | { state: 'submitting' }
+  | { state: 'error'; message: string }
+  | { state: 'limited'; code: 'rate_limited' | 'daily_cap'; message: string };
+
+const LIMIT_TITLES = { rate_limited: 'That’s it for this hour', daily_cap: 'That’s all for today' } as const;
+
+/** Shown instead of the form when a limit is reached (docs/design.md §7). */
+function LimitPanel({
+  status,
+  onBack,
+}: {
+  status: Extract<Status, { state: 'limited' }>;
+  onBack: () => void;
+}) {
+  return (
+    <div
+      role="status"
+      className="w-full max-w-[600px] rounded-lg border border-border bg-paper p-6 text-left sm:p-8"
+    >
+      <Hourglass aria-hidden size={24} strokeWidth={1.75} className="text-muted" />
+      <h2 className="mt-4 text-xl text-heading">{LIMIT_TITLES[status.code]}</h2>
+      <p className="mt-2 max-w-[52ch] text-text">{status.message}</p>
+      <p className="mt-2 max-w-[52ch] text-text">
+        The whole app is open source: with your own Olostep key there are no limits but your credits.
+      </p>
+      <div className="mt-6 flex flex-wrap gap-3">
+        <a href={LINKS.repo} className={ui.buttonPrimary}>
+          Run your own copy
+        </a>
+        {status.code === 'rate_limited' && (
+          <button type="button" onClick={onBack} className={ui.buttonSecondary}>
+            Back
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
 
 /** The URL window from olostep.com, with optional name and handle, posting to /api/wrapped. */
 export function StartForm() {
@@ -37,10 +77,15 @@ export function StartForm() {
       const body = (await response.json().catch(() => ({}))) as {
         slug?: string;
         cached?: boolean;
-        error?: { message?: string };
+        error?: { code?: string; message?: string };
       };
       if (response.ok && body.slug) {
         router.push(`/w/${body.slug}${body.cached ? '?cached=1' : ''}`);
+        return;
+      }
+      const code = body.error?.code;
+      if (response.status === 429 && (code === 'rate_limited' || code === 'daily_cap')) {
+        setStatus({ state: 'limited', code, message: body.error?.message ?? 'Please try again later.' });
         return;
       }
       setStatus({
@@ -56,6 +101,8 @@ export function StartForm() {
   }
 
   const invalid = status.state === 'error';
+  if (status.state === 'limited')
+    return <LimitPanel status={status} onBack={() => setStatus({ state: 'idle' })} />;
 
   return (
     <form onSubmit={submit} noValidate className="w-full max-w-[600px]">

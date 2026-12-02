@@ -34,4 +34,13 @@ export interface Store {
   /** Takes a lock if free; false if someone holds it. Locks expire after `ttlSeconds`. */
   acquireLock(key: string, ttlSeconds: number): Promise<boolean>;
   releaseLock(key: string): Promise<void>;
+  /**
+   * Atomically adds `by` (may be negative) to an integer counter and returns the new value. The
+   * counter expires `ttlSeconds` after it was first created. Used for the daily cap and usage totals.
+   */
+  increment(key: string, by: number, ttlSeconds: number): Promise<number>;
+  /** Current values (0 for missing counters), in the order of `keys`. */
+  getCounters(keys: readonly string[]): Promise<number[]>;
+  /** For /api/health: which implementation is running. */
+  readonly kind: 'memory' | 'upstash';
 }
