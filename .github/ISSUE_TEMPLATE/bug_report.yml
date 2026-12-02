@@ -1,0 +1,26 @@
+name: Bug report
+description: Something in Startup Wrapped doesn't work as it should.
+labels: [bug]
+body:
+  - type: input
+    id: url
+    attributes:
+      label: Site or Wrapped link
+      description: The website you entered, or the /w/… link. Leave empty if it's private.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what you saw instead.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots
+      description: Remove API keys and anything private before pasting.
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+      placeholder: 0.1.0 or a commit SHA

@@ -1,0 +1,16 @@
+name: Idea for a card or feature
+description: Suggest a new card, a better number, or a change to how something works.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea
+      description: What would it show or do, and why would a founder share it?
+    validations:
+      required: true
+  - type: textarea
+    id: data
+    attributes:
+      label: Where the data comes from
+      description: Which public data (and which Olostep endpoint, if you know) would it use?
