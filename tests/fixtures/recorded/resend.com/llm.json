@@ -1,0 +1,104 @@
+[
+  {
+    "task": "profile",
+    "ok": true,
+    "output": {
+      "isStartupSite": true,
+      "name": "Resend",
+      "category": "transactional email api",
+      "audience": "developers",
+      "oneLiner": "Resend lets developers send transactional and marketing emails at scale through a simple API.",
+      "questions": [
+        "What are the best transactional email APIs for developers?",
+        "Which email sending API has the best deliverability for developers?",
+        "What are the top email APIs for developers building apps in 2025?"
+      ]
+    },
+    "usage": {
+      "inputTokens": 4015,
+      "outputTokens": 130
+    }
+  },
+  {
+    "task": "competitors",
+    "ok": true,
+    "output": {
+      "answers": [
+        {
+          "id": "0",
+          "brands": [
+            "Resend",
+            "Postmark",
+            "Amazon SES",
+            "Mailgun",
+            "SendGrid",
+            "Mailtrap",
+            "Brevo"
+          ]
+        },
+        {
+          "id": "1",
+          "brands": [
+            "Postmark",
+            "Amazon SES",
+            "Resend",
+            "SendGrid",
+            "Mailgun"
+          ]
+        },
+        {
+          "id": "2",
+          "brands": [
+            "Resend",
+            "Postmark",
+            "SendGrid",
+            "Mailgun",
+            "Amazon SES",
+            "Brevo",
+            "SparkPost"
+          ]
+        }
+      ]
+    },
+    "usage": {
+      "inputTokens": 3245,
+      "outputTokens": 155
+    }
+  },
+  {
+    "task": "roast",
+    "ok": true,
+    "output": {
+      "candidates": [
+        {
+          "roast": "Resend, you said 'emails' 352 times this year, which is the most honest thing your website has ever done.",
+          "prediction": "In 2027, Resend will ship more than four things, and the changelog will finally have company."
+        },
+        {
+          "roast": "Resend, your favourite phrase is 'send emails', and at this point you're basically a very committed mailman with a blog.",
+          "prediction": "In 2027, Resend's emails will keep landing in inboxes, and the dedicated IPs will get a well-deserved fan club."
+        },
+        {
+          "roast": "Resend, every AI assistant that answered about you mentioned you by name, so at least the robots are paying attention.",
+          "prediction": "In 2027, Resend will be the infrastructure people build on while the sending keeps on sending."
+        }
+      ]
+    },
+    "usage": {
+      "inputTokens": 1102,
+      "outputTokens": 255
+    }
+  },
+  {
+    "task": "moderation",
+    "ok": true,
+    "output": {
+      "safe": true,
+      "reason": "Playful teasing about the product's website and changelog; no people, profanity, or sensitive topics."
+    },
+    "usage": {
+      "inputTokens": 511,
+      "outputTokens": 45
+    }
+  }
+]

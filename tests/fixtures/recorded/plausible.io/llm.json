@@ -1,0 +1,136 @@
+[
+  {
+    "task": "profile",
+    "ok": true,
+    "output": {
+      "isStartupSite": true,
+      "name": "Plausible Analytics",
+      "category": "privacy-friendly web analytics",
+      "audience": "website owners",
+      "oneLiner": "Lightweight, cookieless website analytics as a simpler, privacy-friendly alternative to Google Analytics.",
+      "questions": [
+        "What are the best privacy-friendly web analytics tools for small websites?",
+        "Which cookieless analytics platforms are best for avoiding GDPR consent banners?",
+        "What are the top lightweight Google Analytics alternatives for website owners?"
+      ]
+    },
+    "usage": {
+      "inputTokens": 3705,
+      "outputTokens": 183
+    }
+  },
+  {
+    "task": "competitors",
+    "ok": true,
+    "output": {
+      "answers": [
+        {
+          "id": "0",
+          "brands": [
+            "Plausible Analytics",
+            "Umami",
+            "Fathom Analytics",
+            "Matomo",
+            "Cloudflare Web Analytics"
+          ]
+        },
+        {
+          "id": "1",
+          "brands": [
+            "Plausible Analytics",
+            "Fathom Analytics",
+            "Simple Analytics",
+            "Umami",
+            "Cloudflare Web Analytics"
+          ]
+        },
+        {
+          "id": "2",
+          "brands": [
+            "Plausible Analytics",
+            "Umami",
+            "Fathom Analytics",
+            "Pirsch Analytics",
+            "Simple Analytics"
+          ]
+        }
+      ]
+    },
+    "usage": {
+      "inputTokens": 3265,
+      "outputTokens": 171
+    }
+  },
+  {
+    "task": "roast",
+    "ok": true,
+    "output": {
+      "candidates": [
+        {
+          "roast": "Plausible Analytics said \"data\" 874 times in 2026, which is more than most spreadsheets dare to, and every AI assistant that answered about it namedropped the brand.",
+          "prediction": "In 2027, Plausible Analytics will ship its next pile of features and still keep the lightweight script small enough to sneak past every ad blocker."
+        },
+        {
+          "roast": "Plausible Analytics mentioned Google 509 times, so at this point it is basically the most loyal ex who keeps checking the profile.",
+          "prediction": "In 2027, Plausible Analytics will keep the \"open source\" pride going and maybe finally let Google stop being its favourite topic."
+        },
+        {
+          "roast": "Plausible Analytics shipped 14 things in 2026 and somehow still found time to make its AI assistant chat with it, which is either dedication or a very chatty robot.",
+          "prediction": "In 2027, Plausible Analytics will keep the funnels flowing and charm another year of changelog readers into thinking dashboards can be fun."
+        }
+      ]
+    },
+    "usage": {
+      "inputTokens": 1154,
+      "outputTokens": 345
+    }
+  },
+  {
+    "task": "moderation",
+    "ok": true,
+    "output": {
+      "safe": false,
+      "reason": "Names Google, a company other than the startup, which the rules forbid."
+    },
+    "usage": {
+      "inputTokens": 543,
+      "outputTokens": 35
+    }
+  },
+  {
+    "task": "roast",
+    "ok": true,
+    "output": {
+      "candidates": [
+        {
+          "roast": "Plausible Analytics said the word data 874 times this year, which is a lot of data for a company that promised to keep things simple.",
+          "prediction": "In 2027, Plausible Analytics will finally ship a feature that makes its own favourite phrase, lightweight script, feel even more true."
+        },
+        {
+          "roast": "Plausible Analytics shipped 14 things in 2026, and the AI assistants mentioned it in all 3 of their answers, so it's clearly getting a lot of chat time.",
+          "prediction": "In 2027, Plausible Analytics will keep its changelog busy and its traffic charts clean, and maybe the AI assistants will finally stop asking what it is."
+        },
+        {
+          "roast": "Plausible Analytics wrote one blog post and zero docs pages this year, so the changelog did all the talking and the custom reports did the rest.",
+          "prediction": "In 2027, Plausible Analytics will write a few more docs pages, and open source fans will cheer for every single one."
+        }
+      ]
+    },
+    "usage": {
+      "inputTokens": 1202,
+      "outputTokens": 327
+    }
+  },
+  {
+    "task": "moderation",
+    "ok": true,
+    "output": {
+      "safe": true,
+      "reason": "Lighthearted teasing about the product's docs and blog cadence; no profanity, sensitive topics, or other companies named."
+    },
+    "usage": {
+      "inputTokens": 539,
+      "outputTokens": 54
+    }
+  }
+]

@@ -1,0 +1,25 @@
+{
+  "url": "https://plausible.io",
+  "recordedAt": "2026-12-02T05:13:30.601Z",
+  "limits": {
+    "maxPages": 50,
+    "crawlTimeoutSeconds": 90,
+    "maxSitemaps": 3,
+    "searchQueries": 2,
+    "searchResults": 10,
+    "aiQuestionsPerEngine": 3,
+    "aiEngines": [
+      "chatgpt",
+      "perplexity",
+      "gemini"
+    ],
+    "aiTimeoutSeconds": 120,
+    "maxCharsPerPage": 20000,
+    "deadlineSeconds": 240,
+    "minHomepageChars": 200,
+    "dailyNewWrapped": 100,
+    "perIpPerHour": 3,
+    "cacheDays": 7,
+    "retentionDays": 90
+  }
+}
