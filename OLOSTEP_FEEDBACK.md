@@ -28,19 +28,22 @@ directly; dates are when it was seen. No guesses.
 ## 3. Gemini parser needs approval, which the docs don't mention
 
 - **Issue:** `@olostep/gemini-results` on `/v1/scrapes` returned 403 `access_restricted`, `metadata.reason:
-  "approval_required"`, `metadata.restriction: "parser"`. The GEO page lists Gemini alongside the others
+"approval_required"`, `metadata.restriction: "parser"`. The GEO page lists Gemini alongside the others
   with no note that it needs approval.
 - **Suggestion:** mark approval-gated parsers on the GEO page and say how to request access; include the
   request link in the error's `detail`.
 - **Priority:** Medium.
 
-## 4. Perplexity parser timed out on `/v1/scrapes`
+## 4. Perplexity parser times out on `/v1/scrapes`, every time
 
 - **Issue:** `@olostep/perplexity-results` on `/v1/scrapes` returned 504 `upstream_timeout`
-  (`metadata.reason: "scrape_poll_timeout"`) after 108 s.
-- **Example:** 2026-12-01, query "best project management tools for small teams".
-- **Suggestion:** document the expected latency of each GEO parser and whether a 504 is billed.
-- **Priority:** Medium (one observation so far; Phase 2 will add more).
+  (`metadata.reason: "scrape_poll_timeout"`) after about 105 s on every call: 1 of 1 on 2026-12-01 and
+  18 of 18 across six Wrapped runs on 2026-12-02 (three different questions per run). The error body
+  carries no credit figure, so we cannot tell whether timed-out calls are billed.
+- **Example:** question "What are the best transactional email APIs for developers?", 2026-12-02.
+- **Suggestion:** say on the GEO page which parsers work through `/v1/scrapes`, their typical latency,
+  and whether a 504 is billed (or return `credits_consumed: 0` on errors).
+- **Priority:** High (it adds two minutes to every request that asks Perplexity).
 
 ## 5. The published Node SDK retries 4xx errors, and maps 401 to "blacklisted domain"
 
@@ -58,7 +61,7 @@ directly; dates are when it was seen. No guesses.
 ## 6. The SDK's User-Agent reports the host app's version
 
 - **Issue:** `config.js` sets `SDK_VERSION = process.env.npm_package_version ?? '0.1.0'`. Under `npm run`,
-  `npm_package_version` is the *app's* version, so the default User-Agent `olostep-sdk/<version>` reports
+  `npm_package_version` is the _app's_ version, so the default User-Agent `olostep-sdk/<version>` reports
   the wrong version (and `0.1.0` when started with plain `node`).
 - **Suggestion:** read the SDK's own `package.json` at build time.
 - **Priority:** Low (it affects Olostep's own analytics, not users).
@@ -71,4 +74,43 @@ directly; dates are when it was seen. No guesses.
   `The Olostep API rejected API key …`.
 - **Suggestion:** one shared list of error strings (or a tiny shared package) so every integration says
   the same thing.
+- **Priority:** Low.
+
+## 8. `POST /v1/maps` does not return `credits_consumed`
+
+- **Issue:** the OpenAPI schema lists `credits_consumed` and `cost_usd` on the map response, but live
+  responses only contain `id`, `urls_count`, `urls` and `storage`. Scrapes, crawls (via `GET`) and searches
+  do return it, so per-request cost tracking breaks only for maps.
+- **Example:** `POST /v1/maps` for `https://resend.com`, 2026-12-01 and 2026-12-02 (every call).
+- **Suggestion:** return `credits_consumed` on the map response, or drop it from the schema.
+- **Priority:** Low.
+
+## 9. `POST /v1/maps` returns 404 when given `exclude_urls`
+
+- **Issue:** the same map request returned 404 `"Could not retrieve page URLs from the sitemap."` with
+  `exclude_urls: ["/legal/**", "/privacy**", "/careers/**", "/tag/**"]`, and 200 with 1,086 URLs
+  without them. The same glob patterns work on `/v1/crawls`.
+- **Example:** `https://resend.com`, `include_subdomain: false`, 2026-12-02 (reproduced twice).
+- **Suggestion:** treat `exclude_urls` as a filter on the result rather than a reason to fail, and
+  document the glob syntax `maps` accepts.
+- **Priority:** Medium (it silently turns a working call into a failure).
+
+## 10. Scraping a sitemap returns raw XML or an HTML rendering, inconsistently
+
+- **Issue:** with `formats: ["html"]`, a sitemap sometimes comes back as the raw XML (`<url><loc>…`
+  `<lastmod>…`, inside a `webkit-xml-viewer-source-xml` wrapper) and sometimes as an HTML page titled
+  "XML sitemap" with a list of links, which drops every `<lastmod>`. The same URL changed form between days:
+  `https://resend.com/changelog/sitemap.xml` was raw XML with 232 dates on 2026-12-01 and a link list with
+  no dates on 2026-12-02. Sitemap indexes always came back as a link list.
+- **Suggestion:** a way to get the raw response body for XML and text documents (for example a `raw`
+  format), so sitemap and feed dates survive.
+- **Priority:** Medium (dates are the main reason to read a sitemap).
+
+## 11. Large results are only available from the hosted URL, and the docs don't say where
+
+- **Issue:** a 14 MB sitemap came back with empty `html_content`, `size_exceeded: true` and an
+  `html_hosted_url` on `olostep-storage.s3.us-east-1.amazonaws.com`. That works, but the host is not
+  documented, so apps that allow-list outbound hosts (as we do, to avoid sending the API key anywhere
+  else) have to discover it.
+- **Suggestion:** document the hosted-content host and its lifetime next to `size_exceeded`.
 - **Priority:** Low.
