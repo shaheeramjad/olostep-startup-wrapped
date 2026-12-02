@@ -30,10 +30,11 @@ export const limitsSchema = z.object({
   searchResults: int(SEARCH_LIMIT_MIN, SEARCH_LIMIT_MAX, 10),
   /** Buyer questions asked to each AI engine (one parser scrape each). */
   aiQuestionsPerEngine: int(0, 5, 3),
-  aiEngines: z
-    .array(z.enum(AI_ENGINES))
-    .min(0)
-    .default([...AI_ENGINES]),
+  /**
+   * Engines asked by default. Perplexity is off until its parser stops timing out (504 after ~105 s
+   * on 18 of 18 calls, 2026-12-02); turn it back on with WRAPPED_AI_ENGINES=chatgpt,perplexity,gemini.
+   */
+  aiEngines: z.array(z.enum(AI_ENGINES)).min(0).default(['chatgpt', 'gemini']),
   /**
    * Total time for one AI-engine answer, retries included. ChatGPT answered in ~45 s;
    * Perplexity returned 504 after ~105 s every time (2026-12-02), so a retry never fits.

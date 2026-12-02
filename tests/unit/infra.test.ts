@@ -16,6 +16,7 @@ describe('limits', () => {
   test('defaults match the plan and stay inside Olostep’s shared limits', () => {
     expect(DEFAULT_LIMITS).toMatchObject({
       maxPages: 50,
+      aiEngines: ['chatgpt', 'gemini'],
       searchQueries: 2,
       aiQuestionsPerEngine: 3,
       deadlineSeconds: 240,

@@ -338,7 +338,7 @@ describe('AI visibility', () => {
         ],
       }),
     });
-    const ctx = makeCtx({ olostep: client, llm });
+    const ctx = makeCtx({ olostep: client, llm, limits: { aiEngines: ['chatgpt', 'perplexity', 'gemini'] } });
     const result = await checkAiVisibility(ctx, profile);
     if (!result.ok) throw new Error('expected ok');
     const data = result.value;
