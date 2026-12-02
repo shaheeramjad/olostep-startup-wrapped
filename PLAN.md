@@ -1,6 +1,6 @@
 # Startup Wrapped: plan
 
-Status: Phase 2 done 2026-12-02 (pipeline, tests, measured costs); Phase 1 decisions in section 9.
+Status: Phase 3 done 2026-12-02 (UI, share images, design review in docs/design-review.md); decisions in section 9.
 Written 2026-12-01. Section 4 and docs/cost-model.md hold the numbers measured on live runs.
 
 ## 1. What we are building, and for whom
@@ -204,3 +204,4 @@ than 10 real generations at a time without asking.
 | 7   | Credit budget  | Defaults kept: 50 pages, 2 searches, 3 questions per engine (~108 credits per new Wrapped).                                                                                                                                     |
 | 8   | Links          | `/w/<domain>-<6 chars>`, kept 90 days; a repeat request within 7 days returns the same Wrapped.                                                                                                                                 |
 | 9   | Hosting        | Vercel Hobby (free) for now, possibly Olostep's plan later. Function `maxDuration` 300 s with Fluid Compute, to be confirmed on Hobby in Phase 4; the pipeline deadline is configurable via env so it can be lowered if needed. |
+| 10  | AI engines     | (2026-12-02, Phase 3) ChatGPT and Gemini by default; Perplexity off until its parser stops timing out. `WRAPPED_AI_ENGINES` turns it back on.                                                                                   |
