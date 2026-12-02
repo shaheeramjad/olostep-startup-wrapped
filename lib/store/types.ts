@@ -1,0 +1,37 @@
+import type { RunErrorKind } from '../pipeline/run';
+import type { StepName, StepState, Wrapped } from '../pipeline/types';
+
+/**
+ * Everything we keep about one Wrapped, from the moment it starts. The slug is also the job id:
+ * results are public, so the progress endpoint does not need a separate secret.
+ */
+export interface WrappedRecord {
+  slug: string;
+  domain: string;
+  url: string;
+  status: 'running' | 'complete' | 'failed';
+  createdAt: string;
+  updatedAt: string;
+  /** Latest state of each step, for the progress screen. */
+  steps: Partial<Record<StepName, StepState>>;
+  /** What the founder typed (display only). */
+  input: { name?: string; handle?: string };
+  wrapped?: Wrapped;
+  error?: { kind: RunErrorKind; message: string };
+}
+
+/**
+ * Storage for records, the per-domain cache pointer and locks. Implementations: in-memory (local
+ * development and tests) and Upstash Redis (production, ADR 0004).
+ */
+export interface Store {
+  getRecord(slug: string): Promise<WrappedRecord | null>;
+  putRecord(record: WrappedRecord, ttlSeconds: number): Promise<void>;
+  /** The latest Wrapped for a domain, while it is fresh enough to reuse. */
+  getLatestSlug(domain: string): Promise<string | null>;
+  setLatestSlug(domain: string, slug: string, ttlSeconds: number): Promise<void>;
+  clearLatestSlug(domain: string): Promise<void>;
+  /** Takes a lock if free; false if someone holds it. Locks expire after `ttlSeconds`. */
+  acquireLock(key: string, ttlSeconds: number): Promise<boolean>;
+  releaseLock(key: string): Promise<void>;
+}

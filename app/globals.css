@@ -1,0 +1,119 @@
+@import 'tailwindcss';
+@import '@fontsource/pt-mono/400.css';
+
+/*
+ * Design tokens come from lib/theme/tokens.ts as --olo-* variables (rendered in app/layout.tsx).
+ * Tailwind's theme points at them, so tokens.ts is the only place a value is set.
+ */
+@theme inline {
+  --color-primary: var(--olo-primary);
+  --color-primary-pressed: var(--olo-primary-pressed);
+  --color-primary-soft: var(--olo-primary-soft);
+  --color-heading: var(--olo-heading);
+  --color-text: var(--olo-text);
+  --color-muted: var(--olo-muted);
+  --color-subtle: var(--olo-subtle);
+  --color-border: var(--olo-border);
+  --color-border-soft: var(--olo-border-soft);
+  --color-surface: var(--olo-surface);
+  --color-paper: var(--olo-paper);
+  --color-navy: var(--olo-navy);
+  --color-success: var(--olo-success);
+  --color-danger: var(--olo-danger);
+
+  --font-sans: var(--olo-font-sans);
+  --font-mono: var(--olo-font-mono);
+
+  --text-xs: var(--olo-text-xs);
+  --text-xs--line-height: var(--olo-text-xs-lh);
+  --text-sm: var(--olo-text-sm);
+  --text-sm--line-height: var(--olo-text-sm-lh);
+  --text-base: var(--olo-text-base);
+  --text-base--line-height: var(--olo-text-base-lh);
+  --text-lg: var(--olo-text-lg);
+  --text-lg--line-height: var(--olo-text-lg-lh);
+  --text-xl: var(--olo-text-xl);
+  --text-xl--line-height: var(--olo-text-xl-lh);
+  --text-2xl: var(--olo-text-2xl);
+  --text-2xl--line-height: var(--olo-text-2xl-lh);
+  --text-3xl: var(--olo-text-3xl);
+  --text-3xl--line-height: var(--olo-text-3xl-lh);
+
+  --radius-sm: var(--olo-radius-sm);
+  --radius-md: var(--olo-radius-md);
+  --radius-lg: var(--olo-radius-lg);
+
+  --shadow-button: var(--olo-shadow-button);
+  --ease-olo: var(--olo-ease);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    @apply bg-surface text-text font-sans text-base antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--olo-primary);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  ::selection {
+    background: var(--olo-primary-soft);
+  }
+}
+
+@layer utilities {
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  /* Horizontal carousel: native swipe and scroll snapping, no visible scrollbar. */
+  .snap-carousel {
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+  .snap-carousel::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@keyframes olo-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes olo-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.animate-rise {
+  animation: olo-rise 250ms var(--olo-ease) both;
+}
+.animate-pop {
+  animation: olo-pop 200ms var(--olo-ease) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}

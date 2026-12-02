@@ -37,22 +37,39 @@
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "wrapped": "tsx --env-file-if-exists=.env.local scripts/wrapped.ts",
-    "wrapped:replay": "tsx --env-file-if-exists=.env.local scripts/replay.ts"
+    "wrapped:replay": "tsx --env-file-if-exists=.env.local scripts/replay.ts",
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "dev:demo": "WRAPPED_DEMO=1 next dev",
+    "test:e2e": "playwright test"
   },
   "olostep": {
     "docs": "https://docs.olostep.com"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.16.0",
+    "@fontsource/pt-mono": "^5.3.0",
+    "@fontsource/roboto": "^5.3.0",
+    "lucide-react": "^1.85.0",
+    "next": "^16.4.6",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "tldts": "^7.6.4",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.65.2",
+    "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^22.20.7",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
     "@vitest/coverage-v8": "^5.1.2",
     "eslint": "^10.16.0",
+    "postcss": "^8.5.34",
     "prettier": "^3.10.1",
+    "tailwindcss": "^4.3.5",
     "tsx": "^4.23.15",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.74.0",

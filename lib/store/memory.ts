@@ -1,0 +1,64 @@
+import type { Store, WrappedRecord } from './types';
+
+interface Entry<T> {
+  value: T;
+  expiresAt: number;
+}
+
+/**
+ * In-memory store for local development and tests. Data lives in one process only, so on a
+ * serverless host (several instances) use the Upstash store instead.
+ */
+export class MemoryStore implements Store {
+  private readonly records = new Map<string, Entry<WrappedRecord>>();
+  private readonly latest = new Map<string, Entry<string>>();
+  private readonly locks = new Map<string, Entry<true>>();
+
+  constructor(private readonly now: () => number = Date.now) {}
+
+  private read<T>(map: Map<string, Entry<T>>, key: string): T | null {
+    const entry = map.get(key);
+    if (!entry) return null;
+    if (entry.expiresAt <= this.now()) {
+      map.delete(key);
+      return null;
+    }
+    return entry.value;
+  }
+
+  private write<T>(map: Map<string, Entry<T>>, key: string, value: T, ttlSeconds: number): void {
+    map.set(key, { value, expiresAt: this.now() + ttlSeconds * 1000 });
+  }
+
+  async getRecord(slug: string) {
+    const record = this.read(this.records, slug);
+    // A copy, so callers cannot change stored state by accident.
+    return record ? structuredClone(record) : null;
+  }
+
+  async putRecord(record: WrappedRecord, ttlSeconds: number) {
+    this.write(this.records, record.slug, structuredClone(record), ttlSeconds);
+  }
+
+  async getLatestSlug(domain: string) {
+    return this.read(this.latest, domain);
+  }
+
+  async setLatestSlug(domain: string, slug: string, ttlSeconds: number) {
+    this.write(this.latest, domain, slug, ttlSeconds);
+  }
+
+  async clearLatestSlug(domain: string) {
+    this.latest.delete(domain);
+  }
+
+  async acquireLock(key: string, ttlSeconds: number) {
+    if (this.read(this.locks, key)) return false;
+    this.write(this.locks, key, true as const, ttlSeconds);
+    return true;
+  }
+
+  async releaseLock(key: string) {
+    this.locks.delete(key);
+  }
+}

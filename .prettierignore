@@ -3,3 +3,7 @@ coverage
 runs
 package-lock.json
 tests/fixtures
+.next
+next-env.d.ts
+playwright-report
+test-results
