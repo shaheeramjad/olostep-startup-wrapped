@@ -86,7 +86,19 @@ export const type = {
 export const weight = { regular: 400, medium: 500, semibold: 600 } as const;
 
 /** 4px grid. */
-export const space = { 1: 4, 2: 8, 3: 12, 4: 16, 5: 20, 6: 24, 8: 32, 10: 40, 12: 48, 16: 64, 24: 96 } as const;
+export const space = {
+  1: 4,
+  2: 8,
+  3: 12,
+  4: 16,
+  5: 20,
+  6: 24,
+  8: 32,
+  10: 40,
+  12: 48,
+  16: 64,
+  24: 96,
+} as const;
 
 /**
  * Radii. The site uses small radii on cards (`.cards-white` 5px) and full pills on
