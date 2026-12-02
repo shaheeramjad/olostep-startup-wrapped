@@ -1,6 +1,6 @@
 # ADR 0003: Background job with `after()`, progress in the store, polling
 
-- Status: accepted, 2026-12-01 (to be implemented in Phase 3/4)
+- Status: accepted 2026-12-01; implemented in Phase 3 (`lib/jobs/`)
 
 ## Context
 
@@ -23,5 +23,5 @@ default, `WRAPPED_DEADLINE_SECONDS`), so it finishes inside a 300 s function lim
 
 ## Consequences
 
-- Needs a function `maxDuration` of 300 s (Vercel Fluid Compute). Verified on the Hobby plan in Phase 4.
+- Needs a function `maxDuration` of 300 s. Vercel's docs (updated 2026-08-24) give Hobby a 300 s default and maximum with Fluid Compute, which is on by default for new projects; `after()` work shares that limit.
 - An in-flight lock per domain stops duplicate jobs.

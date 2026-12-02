@@ -13,3 +13,4 @@ test-results/
 runs/
 tsconfig.tsbuildinfo
 next-env.d.ts
+tests/.readme-examples/

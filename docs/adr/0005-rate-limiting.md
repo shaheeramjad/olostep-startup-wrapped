@@ -1,6 +1,6 @@
 # ADR 0005: Rate limits and a daily cap in the app, on the same store
 
-- Status: accepted, 2026-12-01 (implemented in Phase 4)
+- Status: accepted 2026-12-01; implemented in Phase 4 (`lib/limits/`, `lib/usage/`)
 
 ## Context
 

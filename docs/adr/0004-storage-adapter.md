@@ -1,6 +1,6 @@
 # ADR 0004: One storage interface, Upstash Redis in production, memory locally
 
-- Status: accepted, 2026-12-01 (implemented in Phase 3/4)
+- Status: accepted 2026-12-01; implemented in Phases 3 and 4 (`lib/store/`)
 
 ## Context
 

@@ -1,6 +1,6 @@
 # Startup Wrapped: plan
 
-Status: Phase 3 done 2026-12-02 (UI, share images, design review in docs/design-review.md); decisions in section 9.
+Status: Phase 4 done 2026-12-02 (limits, Upstash store, usage, security headers, CI, README and repo docs); decisions in section 9.
 Written 2026-12-01. Section 4 and docs/cost-model.md hold the numbers measured on live runs.
 
 ## 1. What we are building, and for whom
