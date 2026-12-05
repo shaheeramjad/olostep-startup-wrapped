@@ -1,0 +1,46 @@
+name: Live API
+
+# A few real Olostep calls (about 2 credits) to catch API changes the recorded fixtures cannot.
+# Runs on pushes to main, or by hand, and only after a reviewer approves the `live-api`
+# Environment (Settings → Environments → live-api → Required reviewers). The secret is only
+# materialised after approval, so triggering the workflow alone exposes nothing.
+#
+# To verify a fork PR: run this workflow by hand with its number. Before approving, review the PR
+# for changes to package.json scripts, tests/ and .github/, and for new dependencies.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: PR number to check out (empty for main)
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: live-api
+  cancel-in-progress: true
+
+jobs:
+  live:
+    name: Live Olostep API
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: live-api
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ inputs.pr_number && format('refs/pull/{0}/head', inputs.pr_number) || github.ref }}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      # --ignore-scripts matters here: the API key is in the environment of the next steps.
+      - run: npm ci --ignore-scripts
+      - run: npm run test:live
+        env:
+          OLOSTEP_API_KEY: ${{ secrets.OLOSTEP_API_KEY }}

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Olostep API questions
+    url: https://docs.olostep.com
+    about: Questions about the Olostep API itself go to the docs or Olostep support.
+  - name: Security problem
+    url: https://github.com/shaheeramjad/olostep-startup-wrapped/security/policy
+    about: Please report security problems privately, not in an issue.

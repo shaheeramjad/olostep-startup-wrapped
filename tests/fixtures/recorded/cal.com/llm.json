@@ -1,0 +1,103 @@
+[
+  {
+    "task": "profile",
+    "ok": true,
+    "output": {
+      "isStartupSite": true,
+      "name": "Cal.com",
+      "category": "scheduling software",
+      "audience": "teams and professionals",
+      "oneLiner": "Cal.com lets people share availability links so others can book meetings without back-and-forth emails.",
+      "questions": [
+        "What are the best scheduling tools for small teams?",
+        "Which meeting booking software is best for developers?",
+        "What scheduling apps do agencies recommend for client calls?"
+      ]
+    },
+    "usage": {
+      "inputTokens": 5403,
+      "outputTokens": 136
+    }
+  },
+  {
+    "task": "competitors",
+    "ok": true,
+    "output": {
+      "answers": [
+        {
+          "id": "0",
+          "brands": [
+            "Homebase",
+            "When I Work",
+            "Connecteam",
+            "Deputy",
+            "Asana",
+            "Monday.com",
+            "Calendly"
+          ]
+        },
+        {
+          "id": "1",
+          "brands": [
+            "Cal.com",
+            "Calendly",
+            "Nylas",
+            "Cronofy",
+            "SavvyCal"
+          ]
+        },
+        {
+          "id": "2",
+          "brands": [
+            "Calendly",
+            "Cal.com",
+            "SavvyCal",
+            "Acuity Scheduling",
+            "HubSpot Meetings",
+            "Chili Piper"
+          ]
+        }
+      ]
+    },
+    "usage": {
+      "inputTokens": 3347,
+      "outputTokens": 158
+    }
+  },
+  {
+    "task": "roast",
+    "ok": true,
+    "output": {
+      "candidates": [
+        {
+          "roast": "Cal.com shipped 196 things in 2026, and somehow 'event' appeared 431 times, so the word 'event' is now basically its middle name.",
+          "prediction": "In 2027, Cal.com will finally let the booking link book itself, so nobody has to say 'event type' ever again."
+        },
+        {
+          "roast": "Cal.com's favourite phrase is 'booking link', and AI assistants mention it in 2 of 3 answers, so the link is basically a celebrity now.",
+          "prediction": "In 2027, Cal.com's booking link will get its own fan club, and the header will finally stop making people navigate in circles."
+        },
+        {
+          "roast": "With 190 blog posts and only 6 changelog entries, Cal.com clearly prefers telling stories to writing release notes, which is a fine habit for a scheduler.",
+          "prediction": "In 2027, Cal.com will keep the blog rolling and let the organization of events feel as easy as a single click."
+        }
+      ]
+    },
+    "usage": {
+      "inputTokens": 1113,
+      "outputTokens": 318
+    }
+  },
+  {
+    "task": "moderation",
+    "ok": true,
+    "output": {
+      "safe": true,
+      "reason": "Playful teasing about the product's wording and features, with no people, insults, or banned topics."
+    },
+    "usage": {
+      "inputTokens": 540,
+      "outputTokens": 42
+    }
+  }
+]

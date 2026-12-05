@@ -1,0 +1,280 @@
+@import 'tailwindcss';
+@import '@fontsource/pt-mono/400.css';
+
+/*
+ * Design tokens come from lib/theme/tokens.ts as --olo-* variables (rendered in app/layout.tsx).
+ * Tailwind's theme points at them, so tokens.ts is the only place a value is set.
+ */
+@theme inline {
+  --color-primary: var(--olo-primary);
+  --color-primary-pressed: var(--olo-primary-pressed);
+  --color-primary-soft: var(--olo-primary-soft);
+  --color-heading: var(--olo-heading);
+  --color-text: var(--olo-text);
+  --color-muted: var(--olo-muted);
+  --color-subtle: var(--olo-subtle);
+  --color-border: var(--olo-border);
+  --color-border-soft: var(--olo-border-soft);
+  --color-surface: var(--olo-surface);
+  --color-paper: var(--olo-paper);
+  --color-navy: var(--olo-navy);
+  --color-success: var(--olo-success);
+  --color-danger: var(--olo-danger);
+
+  --font-sans: var(--olo-font-sans);
+  --font-mono: var(--olo-font-mono);
+
+  --text-xs: var(--olo-text-xs);
+  --text-xs--line-height: var(--olo-text-xs-lh);
+  --text-sm: var(--olo-text-sm);
+  --text-sm--line-height: var(--olo-text-sm-lh);
+  --text-base: var(--olo-text-base);
+  --text-base--line-height: var(--olo-text-base-lh);
+  --text-lg: var(--olo-text-lg);
+  --text-lg--line-height: var(--olo-text-lg-lh);
+  --text-xl: var(--olo-text-xl);
+  --text-xl--line-height: var(--olo-text-xl-lh);
+  --text-2xl: var(--olo-text-2xl);
+  --text-2xl--line-height: var(--olo-text-2xl-lh);
+  --text-3xl: var(--olo-text-3xl);
+  --text-3xl--line-height: var(--olo-text-3xl-lh);
+
+  --radius-sm: var(--olo-radius-sm);
+  --radius-md: var(--olo-radius-md);
+  --radius-lg: var(--olo-radius-lg);
+
+  --shadow-button: var(--olo-shadow-button);
+  --ease-olo: var(--olo-ease);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    @apply bg-surface text-text font-sans text-base antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--olo-primary);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  ::selection {
+    background: var(--olo-primary-soft);
+  }
+}
+
+@layer utilities {
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  /* Horizontal carousel: native swipe and scroll snapping, no visible scrollbar. */
+  .snap-carousel {
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+  .snap-carousel::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@keyframes olo-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes olo-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.animate-rise {
+  animation: olo-rise 250ms var(--olo-ease) both;
+}
+.animate-pop {
+  animation: olo-pop 200ms var(--olo-ease) both;
+}
+
+/*
+ * Wrapped reveal (docs/design.md §6). Each card plays its reveal once, the first time it becomes the
+ * active slide: the carousel marks slides data-seen="false" until then, which holds every wr-*
+ * animation on its first frame. Delays come from --d (set inline per item).
+ */
+@property --olo-n {
+  syntax: '<integer>';
+  inherits: false;
+  initial-value: 0;
+}
+@keyframes wr-count {
+  from {
+    --olo-n: 0;
+  }
+}
+@keyframes wr-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@keyframes wr-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+@keyframes wr-letter {
+  from {
+    opacity: 0;
+    transform: translateY(0.45em) rotate(-6deg);
+  }
+}
+@keyframes wr-word {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateY(6px);
+  }
+}
+@keyframes wr-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes wr-stamp {
+  0% {
+    opacity: 0;
+    transform: scale(2.2) rotate(-14deg);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(0.92) rotate(2deg);
+  }
+}
+@keyframes wr-clip {
+  from {
+    opacity: 0;
+    transform: translateX(-24px) rotate(var(--r, -2deg));
+  }
+}
+@keyframes wr-confetti {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(0) scale(0.4);
+  }
+  6% {
+    opacity: 1;
+  }
+  35% {
+    transform: translate(calc(var(--x) * 0.8), var(--y1)) rotate(calc(var(--rot) * 0.4)) scale(1);
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--x), var(--y2)) rotate(var(--rot)) scale(1);
+  }
+}
+@keyframes wr-wiggle {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  25% {
+    transform: rotate(-12deg);
+  }
+  75% {
+    transform: rotate(10deg);
+  }
+}
+
+.wr-count {
+  --olo-n: var(--to);
+  counter-reset: olo-n var(--olo-n);
+  animation: wr-count 1100ms cubic-bezier(0.16, 1, 0.3, 1) var(--d, 0ms) both;
+}
+.wr-count::after {
+  content: counter(olo-n);
+}
+.wr-rise {
+  animation: wr-rise 450ms var(--olo-ease) var(--d, 0ms) both;
+}
+.wr-pop {
+  display: inline-block;
+  animation: wr-pop 420ms var(--olo-ease) var(--d, 0ms) both;
+}
+.wr-letter {
+  display: inline-block;
+  white-space: pre;
+  animation: wr-letter 380ms cubic-bezier(0.34, 1.56, 0.64, 1) var(--d, 0ms) both;
+}
+.wr-word {
+  display: inline-block;
+  animation: wr-word 420ms var(--olo-ease) var(--d, 0ms) both;
+}
+.wr-grow {
+  transform-origin: left center;
+  animation: wr-grow 800ms cubic-bezier(0.16, 1, 0.3, 1) var(--d, 0ms) both;
+}
+.wr-stamp {
+  animation: wr-stamp 380ms cubic-bezier(0.2, 0, 0, 1) var(--d, 0ms) both;
+}
+.wr-clip {
+  animation: wr-clip 500ms var(--olo-ease) var(--d, 0ms) both;
+}
+.wr-wiggle {
+  animation: wr-wiggle 600ms ease-in-out var(--d, 0ms) both;
+}
+.wr-confetti {
+  position: absolute;
+  top: 45%;
+  left: 50%;
+  width: var(--w, 8px);
+  height: var(--h, 12px);
+  opacity: 0;
+  pointer-events: none;
+  animation: wr-confetti 1900ms cubic-bezier(0.2, 0.7, 0.4, 1) var(--d, 0ms) both;
+}
+[data-seen='false']
+  :is(
+    .wr-count,
+    .wr-rise,
+    .wr-pop,
+    .wr-letter,
+    .wr-word,
+    .wr-grow,
+    .wr-stamp,
+    .wr-clip,
+    .wr-wiggle,
+    .wr-confetti
+  ) {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}

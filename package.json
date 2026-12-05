@@ -1,0 +1,85 @@
+{
+  "name": "olostep-startup-wrapped",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A funny, shareable year-in-review for any startup, built from live public web data with the Olostep API.",
+  "keywords": [
+    "olostep",
+    "wrapped",
+    "startup",
+    "web-scraping",
+    "crawling",
+    "search",
+    "geo",
+    "ai-search",
+    "nextjs"
+  ],
+  "homepage": "https://www.olostep.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shaheeramjad/olostep-startup-wrapped.git"
+  },
+  "bugs": {
+    "url": "https://github.com/shaheeramjad/olostep-startup-wrapped/issues"
+  },
+  "license": "MIT",
+  "author": "Olostep <info@olostep.com>",
+  "type": "module",
+  "engines": {
+    "node": ">=22 <23"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "wrapped": "tsx --env-file-if-exists=.env.local scripts/wrapped.ts",
+    "wrapped:replay": "tsx --env-file-if-exists=.env.local scripts/replay.ts",
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "dev:demo": "WRAPPED_DEMO=1 next dev",
+    "test:e2e": "playwright test",
+    "test:live": "vitest run --config vitest.live.config.ts",
+    "audit:warn": "npm audit --audit-level=high || echo 'audit:warn found issues (non-blocking for now)'"
+  },
+  "olostep": {
+    "docs": "https://docs.olostep.com"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.16.0",
+    "@fontsource/pt-mono": "^5.3.0",
+    "@fontsource/roboto": "^5.3.0",
+    "@mediabunny/aac-encoder": "1.66.2",
+    "@upstash/ratelimit": "^2.2.4",
+    "@upstash/redis": "^1.41.1",
+    "lucide-react": "^1.85.0",
+    "mediabunny": "1.66.2",
+    "next": "^16.4.6",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tldts": "^7.6.4",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.65.2",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^22.20.7",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitest/coverage-v8": "^5.1.2",
+    "eslint": "^10.16.0",
+    "postcss": "^8.5.34",
+    "prettier": "^3.10.1",
+    "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.15",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2"
+  },
+  "packageManager": "npm@10.9.9"
+}
