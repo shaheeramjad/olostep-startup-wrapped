@@ -9,8 +9,10 @@ import { OlostepAuthError } from '../../lib/olostep/errors';
 const key = process.env.OLOSTEP_API_KEY;
 
 describe.skipIf(!key)('Olostep API (live)', () => {
-  test('a scrape returns the fields we read, with credits', async () => {
-    const response = await createOlostepClient({ apiKey: key }).scrapes.create({
+  // A plain scrape is usually a few seconds, but has taken 54 s on a slow day (2026-12-05). Give each
+  // attempt 2 minutes so a slow response is not cut off and retried, which can outlast the test.
+  test('a scrape returns the fields we read, with credits', { timeout: 400_000 }, async () => {
+    const response = await createOlostepClient({ apiKey: key, timeoutMs: 120_000 }).scrapes.create({
       url: 'https://example.com',
       formats: ['markdown'],
     });
