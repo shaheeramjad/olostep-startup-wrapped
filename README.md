@@ -8,7 +8,7 @@ X, LinkedIn and stories.
 Built on the [Olostep](https://www.olostep.com) web data API. Open source (MIT), so you can run your
 own copy or lift the parts you need.
 
-**Live demo:** _coming soon_ · **Docs:** [docs.olostep.com](https://docs.olostep.com)
+**Live demo:** [olostep-startup-wrapped.vercel.app](https://olostep-startup-wrapped.vercel.app) · **Docs:** [docs.olostep.com](https://docs.olostep.com)
 
 | Landing                                          | A card                                                                  |
 | ------------------------------------------------ | ----------------------------------------------------------------------- |
@@ -46,9 +46,13 @@ Each card comes from one or two Olostep endpoints:
 | Around the web     | Two web searches, keeping only results that name you, not your own site or social profiles.                                                                                                             | `/v1/searches`                                |
 | The roast          | Written by Claude from the facts above only, then checked: no invented numbers, no other company names, no people, no sensitive topics, plus a moderation pass. A safe fallback line if anything fails. |                                               |
 
-Every Wrapped can also be turned into a **reel**: a 30-second vertical video with music, for
-Instagram Reels, TikTok, YouTube Shorts and LinkedIn. It is made in the visitor's browser
-(WebCodecs), so it costs no server time and no credits.
+The cards play as a story (with optional sound), followed by a one-screen summary with a month-by-month
+chart of what shipped and how the startup compares with the others wrapped this year. A "Wrap a
+rival" button runs the same receipt for a competitor.
+
+Every Wrapped can also be turned into a **reel**: a 28-second vertical video with music that loops
+cleanly, for Instagram Reels, TikTok, YouTube Shorts and LinkedIn. It is made in the visitor's
+browser (WebCodecs), so it costs no server time and no credits.
 
 Every number links to where it came from ("How we made this" on each result page). A step that fails
 becomes a card that says why; the rest of the Wrapped still completes.
@@ -153,9 +157,13 @@ Every variable is in [`.env.example`](.env.example).
 | `WRAPPED_DEADLINE_SECONDS`                           |               | `240`              | The Wrapped finishes within this, with whatever cards are ready             |
 | `BLOCKED_DOMAINS`                                    |               |                    | Extra domains to refuse, comma-separated                                    |
 | `WRAPPED_DEMO`                                       |               |                    | `1` replays recorded runs. Local development only                           |
+| `STORE_PREFIX`                                       |               | `sw`               | Key prefix in Redis, so one database can serve several deployments          |
+| `OLOSTEP_API_BASE_URL`                               |               | Olostep's API      | Override the API base URL                                                   |
+| `LOG_LEVEL`                                          |               | `info`             | `debug`, `info`, `warn` or `error`                                          |
 
 All limits live in [`lib/config/limits.ts`](lib/config/limits.ts) and are checked against Olostep's
-shared limits at startup.
+shared limits at startup. A few finer ones (crawl and AI timeouts, sitemaps read, search results,
+characters per page) can be overridden there too; each has its environment variable next to it.
 
 ## Cost per Wrapped
 

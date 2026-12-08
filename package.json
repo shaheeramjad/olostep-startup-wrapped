@@ -14,7 +14,7 @@
     "ai-search",
     "nextjs"
   ],
-  "homepage": "https://www.olostep.com",
+  "homepage": "https://olostep-startup-wrapped.vercel.app",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/shaheeramjad/olostep-startup-wrapped.git"

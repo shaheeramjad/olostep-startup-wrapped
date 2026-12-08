@@ -60,7 +60,8 @@ note), the share hook, every source URL, credits per call and LLM tokens per tas
 the per-domain pointer that enables reuse lives 7 days.
 
 In production everything is in Upstash Redis under a key prefix (`STORE_PREFIX`): records, the
-pointer, locks, rate-limit windows and per-day counters. Records are validated with zod when read.
+pointer, locks, rate-limit windows, per-day counters, and a sorted set per year of each domain's
+shipped count (for "more than N% of startups we've wrapped", `lib/compare.ts`). Records are validated with zod when read.
 
 ## Observability
 

@@ -1,6 +1,6 @@
 name: Live API
 
-# A few real Olostep calls (about 2 credits) to catch API changes the recorded fixtures cannot.
+# A real Olostep call (about 1 credit) to catch API changes the recorded fixtures cannot.
 # Runs on pushes to main, or by hand, and only after a reviewer approves the `live-api`
 # Environment (Settings → Environments → live-api → Required reviewers). The secret is only
 # materialised after approval, so triggering the workflow alone exposes nothing.
