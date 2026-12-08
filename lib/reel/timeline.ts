@@ -6,6 +6,7 @@
  */
 import { ENGINES } from '../pipeline/engines';
 import { displayName } from '../share/text';
+import type { Comparison } from '../compare';
 import type { Wrapped } from '../pipeline/types';
 
 export const BPM = 120;
@@ -14,7 +15,16 @@ export const FPS = 30;
 export const SIZE = { width: 1080, height: 1920 } as const;
 
 export type Scene =
-  | { kind: 'intro'; start: number; duration: number; name: string; domain: string; year: number }
+  | {
+      kind: 'intro';
+      start: number;
+      duration: number;
+      name: string;
+      domain: string;
+      year: number;
+      /** The hook as one line ("about 67 things shipped in 2026"), shown in the first second. */
+      teaser: string;
+    }
   | {
       kind: 'shipped';
       start: number;
@@ -25,6 +35,10 @@ export type Scene =
       chips: string[];
       /** The two most recent releases with a title: `Nov 4`, title. */
       latest: { date: string; title: string }[];
+      /** Things shipped per month, January first, when the Wrapped has them (shown instead of `latest`). */
+      months: number[] | null;
+      /** "More than 82% of startups we’ve wrapped", when there are enough to compare with. */
+      compare: string | null;
     }
   | {
       kind: 'words';
@@ -80,17 +94,22 @@ const shortDate = (iso: string) =>
     timeZone: 'UTC',
   });
 
-/** Beats per scene. Cards get 8 beats (4 s); the roast gets longer to read. */
-const BEATS = { intro: 6, shipped: 8, words: 8, ai: 8, mentions: 8, roast: 12, outro: 7 } as const;
+/**
+ * Beats per scene. A short intro (2 s) so the hook is on screen in the first second, as feeds
+ * reward; cards get 8 beats (4 s); the roast gets longer to read.
+ */
+const BEATS = { intro: 4, shipped: 8, words: 8, ai: 8, mentions: 8, roast: 12, outro: 7 } as const;
 
 /** When a scene's big reveal lands, after its start (the music hits here). */
 export const REVEAL_AT = 2 * BEAT;
 
 /** The reel for one Wrapped. Cards that did not come back are left out, not shown empty. */
-export function buildReel(wrapped: Wrapped, site: string): Reel {
+export function buildReel(wrapped: Wrapped, site: string, comparison: Comparison | null = null): Reel {
   const { shipped, words, ai, mentions, roast } = wrapped.cards;
   const name = displayName(wrapped);
-  const drafts: Draft[] = [{ kind: 'intro', name, domain: wrapped.site.domain, year: wrapped.year }];
+  const { hook } = wrapped;
+  const teaser = `${hook.approximate ? 'about ' : ''}${hook.value} ${hook.label}`;
+  const drafts: Draft[] = [{ kind: 'intro', name, domain: wrapped.site.domain, year: wrapped.year, teaser }];
 
   if (shipped.status === 'ok') {
     const d = shipped.data;
@@ -110,6 +129,8 @@ export function buildReel(wrapped: Wrapped, site: string): Reel {
         .filter((h) => h.title)
         .slice(0, 2)
         .map((h) => ({ date: shortDate(h.date), title: h.title })),
+      months: d.byMonth && d.byMonth.length === 12 && d.byMonth.some((n) => n > 0) ? d.byMonth : null,
+      compare: comparison ? `More than ${comparison.percent}% of startups we’ve wrapped` : null,
     });
   }
   if (words.status === 'ok' && words.data.topWords[0]) {

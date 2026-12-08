@@ -131,27 +131,28 @@ console.log(site.ok ? site.value.domain : site.error.message); // acme.dev
 
 Every variable is in [`.env.example`](.env.example).
 
-| Variable                                             | Required      | Default            | What it does                                                     |
-| ---------------------------------------------------- | ------------- | ------------------ | ---------------------------------------------------------------- |
-| `OLOSTEP_API_KEY`                                    | yes           |                    | Olostep API key                                                  |
-| `ANTHROPIC_API_KEY`                                  | yes           |                    | For the profile, competitor list and roast                       |
-| `LLM_MODEL`                                          |               | `claude-haiku-5-5` | Any Claude model                                                 |
-| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | on Vercel     |                    | Shared store for results, progress and limits                    |
-| `IP_HASH_SALT`                                       | in production | dev salt           | Salt for hashing client IPs (raw IPs are never stored)           |
-| `ADMIN_SECRET`                                       |               |                    | Enables `GET /api/admin/usage` (credits per day); 16+ characters |
-| `NEXT_PUBLIC_SITE_URL`                               |               | Vercel URL         | Public URL for share links and images                            |
-| `NEXT_PUBLIC_REPO_URL`                               |               | this repo          | Where "Read the code" points                                     |
-| `WRAPPED_DAILY_CAP`                                  |               | `100`              | New Wrapped per day (UTC). `0` turns the cap off                 |
-| `WRAPPED_PER_IP_PER_HOUR`                            |               | `3`                | New Wrapped per IP per hour. `0` turns the limit off             |
-| `WRAPPED_MAX_PAGES`                                  |               | `50`               | Pages crawled (1 credit each)                                    |
-| `WRAPPED_SEARCH_QUERIES`                             |               | `2`                | Web searches (15 credits each)                                   |
-| `WRAPPED_AI_QUESTIONS_PER_ENGINE`                    |               | `3`                | Buyer questions per AI engine                                    |
-| `WRAPPED_AI_ENGINES`                                 |               | `chatgpt`          | Any of `chatgpt`, `perplexity`, `gemini`                         |
-| `WRAPPED_CACHE_DAYS`                                 |               | `7`                | A repeat request within this many days returns the same Wrapped  |
-| `WRAPPED_RETENTION_DAYS`                             |               | `90`               | How long result links work                                       |
-| `WRAPPED_DEADLINE_SECONDS`                           |               | `240`              | The Wrapped finishes within this, with whatever cards are ready  |
-| `BLOCKED_DOMAINS`                                    |               |                    | Extra domains to refuse, comma-separated                         |
-| `WRAPPED_DEMO`                                       |               |                    | `1` replays recorded runs. Local development only                |
+| Variable                                             | Required      | Default            | What it does                                                                |
+| ---------------------------------------------------- | ------------- | ------------------ | --------------------------------------------------------------------------- |
+| `OLOSTEP_API_KEY`                                    | yes           |                    | Olostep API key                                                             |
+| `ANTHROPIC_API_KEY`                                  | yes           |                    | For the profile, competitor list and roast                                  |
+| `LLM_MODEL`                                          |               | `claude-haiku-5-5` | Any Claude model                                                            |
+| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | on Vercel     |                    | Shared store for results, progress and limits                               |
+| `IP_HASH_SALT`                                       | in production | dev salt           | Salt for hashing client IPs (raw IPs are never stored)                      |
+| `ADMIN_SECRET`                                       |               |                    | Enables `GET /api/admin/usage` (credits per day); 16+ characters            |
+| `NEXT_PUBLIC_SITE_URL`                               |               | Vercel URL         | Public URL for share links and images                                       |
+| `NEXT_PUBLIC_REPO_URL`                               |               | this repo          | Where "Read the code" points                                                |
+| `WRAPPED_DAILY_CAP`                                  |               | `100`              | New Wrapped per day (UTC). `0` turns the cap off                            |
+| `WRAPPED_PER_IP_PER_HOUR`                            |               | `3`                | New Wrapped per IP per hour. `0` turns the limit off                        |
+| `WRAPPED_MAX_PAGES`                                  |               | `50`               | Pages crawled (1 credit each)                                               |
+| `WRAPPED_SEARCH_QUERIES`                             |               | `2`                | Web searches (15 credits each)                                              |
+| `WRAPPED_AI_QUESTIONS_PER_ENGINE`                    |               | `3`                | Buyer questions per AI engine                                               |
+| `WRAPPED_AI_ENGINES`                                 |               | `chatgpt`          | Any of `chatgpt`, `perplexity`, `gemini`                                    |
+| `WRAPPED_CACHE_DAYS`                                 |               | `7`                | A repeat request within this many days returns the same Wrapped             |
+| `WRAPPED_RETENTION_DAYS`                             |               | `90`               | How long result links work                                                  |
+| `WRAPPED_COMPARE_MIN`                                |               | `25`               | Other startups needed before "more than N% of startups we’ve wrapped" shows |
+| `WRAPPED_DEADLINE_SECONDS`                           |               | `240`              | The Wrapped finishes within this, with whatever cards are ready             |
+| `BLOCKED_DOMAINS`                                    |               |                    | Extra domains to refuse, comma-separated                                    |
+| `WRAPPED_DEMO`                                       |               |                    | `1` replays recorded runs. Local development only                           |
 
 All limits live in [`lib/config/limits.ts`](lib/config/limits.ts) and are checked against Olostep's
 shared limits at startup.

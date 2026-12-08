@@ -11,6 +11,9 @@
  *   - /images/webclip.png and the wordmark SVG served by olostep.com (logo colours)
  * Each value below names the selector it was read from. "Derived" marks the few
  * values we computed ourselves; they are not on olostep.com.
+ *
+ * The receipt look (docs/design.md §1): warm paper behind white receipts, a serif for the big
+ * numbers and words, PT Mono for labels. Its values are marked "Receipt".
  */
 
 export const color = {
@@ -30,8 +33,11 @@ export const color = {
   heading: '#26251E',
   /** Body text. `.sub-heading._16px`, `.text-block-478`. */
   text: '#333333',
-  /** Secondary text, labels. `.sub-heading`, `.heading-sections.newui`. */
-  muted: '#737373',
+  /**
+   * Secondary text, labels. olostep.com's `.sub-heading` grey (#737373), warmed and darkened a
+   * step (derived) so it keeps 4.5:1 on the warm `desk` background as well as on white.
+   */
+  muted: '#6B6A66',
   /** Disabled text and placeholders. `.text-block-*` greys on the site use #8A8A8A. */
   subtle: '#8A8A8A',
 
@@ -47,6 +53,13 @@ export const color = {
   /** Navy code / dark sections and the wordmark fill. `.section-code-example`, wordmark SVG `fill`. */
   navy: '#0A2540',
 
+  /** Receipt: the warm desk the receipts sit on (page background, reel and share-image backdrop). */
+  desk: '#F4F1EA',
+  /** Receipt: dashed rules between receipt sections. */
+  rule: '#D9D4C7',
+  /** Receipt: blue that reads on navy and on the blue intro (7.1:1 on navy), for accents on dark. */
+  primaryLight: '#7FB2FF',
+
   /** Real status only, never decoration. Derived (Tailwind green-600 / red-600; the site has no status colours). */
   success: '#16A34A',
   danger: '#DC2626',
@@ -58,12 +71,18 @@ export const font = {
   /** Code, URLs, endpoint chips. Loaded by the site through Google Fonts (`WebFont.load`, "PT Mono:400"). */
   mono: '"PT Mono", ui-monospace, Menlo, monospace',
   /**
+   * Receipt: the big numbers, words and headlines (never body text). Instrument Serif, OFL, from
+   * `@fontsource/instrument-serif`, regular and italic only.
+   */
+  serif: '"Instrument Serif", Georgia, "Times New Roman", serif',
+  /**
    * The share image needs a real font file (Satori cannot use system-ui).
    * Roboto is in the site's stack and is OFL-licensed, so the card matches the UI on Android
    * and reads the same elsewhere.
    */
   imageSans: 'Roboto',
   imageMono: 'PT Mono',
+  imageSerif: 'Instrument Serif',
 } as const;
 
 /**

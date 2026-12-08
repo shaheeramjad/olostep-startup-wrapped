@@ -67,6 +67,11 @@ export interface ShippedData {
   /** True when any counted date is inferred (sitemap or page text): the UI says "about". */
   estimated: boolean;
   byKind: Record<PageKind, number>;
+  /**
+   * Everything counted, by month: 12 numbers, January first. Missing on Wrapped made before it
+   * was added, so readers must check.
+   */
+  byMonth?: number[];
   /** Entries counted on listing pages (changelog or blog index) for sections without dated post URLs. */
   listingEntries: number;
   highlights: DatedPage[];

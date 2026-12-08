@@ -56,6 +56,18 @@ describe('countShipped', () => {
     expect(data?.highlights.map((h) => h.title)).toEqual(['B', 'A']);
   });
 
+  test('counts each month, January first', () => {
+    const data = countShipped({
+      ...base,
+      urls: [
+        'https://acme.dev/blog/2026/03/04/a',
+        'https://acme.dev/blog/2026/03/20/b',
+        'https://acme.dev/changelog/2026/11/02/c',
+      ],
+    });
+    expect(data?.byMonth).toEqual([0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 1, 0]);
+  });
+
   test('sitemap lastmod counts as an estimate, and is ignored when regenerated in bulk', () => {
     const entries = (date: (i: number) => string) =>
       Array.from({ length: 12 }, (_, i) => ({

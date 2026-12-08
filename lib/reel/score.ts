@@ -18,7 +18,8 @@ export type Sound =
   | 'crash'
   | 'whoosh'
   | 'sparkle'
-  | 'roll';
+  | 'roll'
+  | 'print';
 
 export interface NoteEvent {
   sound: Sound;
@@ -33,13 +34,13 @@ export interface NoteEvent {
 }
 
 /** A–F–C–G, one bar (4 beats) each, voiced around middle C. Bass roots an octave and a half down. */
-const CHORDS = [
+export const CHORDS = [
   [57, 60, 64],
   [53, 57, 60],
   [55, 60, 64],
   [55, 59, 62],
 ];
-const ROOTS = [45, 41, 48, 43];
+export const ROOTS = [45, 41, 48, 43];
 const ARP_ORDER = [0, 1, 2, 1, 2, 1, 0, 2];
 
 export function score(reel: Reel): NoteEvent[] {
@@ -83,8 +84,9 @@ export function score(reel: Reel): NoteEvent[] {
     }
   }
 
-  // A whoosh into every cut, and a hit on every reveal.
+  // A whoosh into every cut, the receipt printer as each slip comes in, and a hit on every reveal.
   for (const scene of reel.scenes.slice(1)) add('whoosh', scene.start - 0.3, 0.4, [], 0.7);
+  for (const scene of reel.scenes.slice(1, -1)) add('print', scene.start, 0.4, [], 0.6);
   for (const hit of reel.hits) {
     add('crash', hit, 1, [], 0.45);
     add('sparkle', hit, 0.6, [84, 88, 91], 0.5);

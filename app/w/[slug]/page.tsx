@@ -2,15 +2,18 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { BuildYourself } from '@/components/BuildYourself';
 import { Carousel } from '@/components/Carousel';
-import { wrappedCards } from '@/components/cards/Cards';
+import { cardCues, wrappedCards } from '@/components/cards/Cards';
 import { HowWeMadeThis } from '@/components/HowWeMadeThis';
 import { ProgressView } from '@/components/ProgressView';
 import { ReelMaker } from '@/components/ReelMaker';
+import { RivalPanel } from '@/components/RivalPanel';
 import { buildReel, reelFileName } from '@/lib/reel/timeline';
 import { delay, Letters } from '@/components/cards/motion';
 import { ShareBar } from '@/components/ShareBar';
+import { Summary } from '@/components/Summary';
 import { Notice } from '@/components/ui/Notice';
 import { ui } from '@/components/ui/styles';
+import { compareShipped } from '@/lib/compare';
 import { siteUrl } from '@/lib/config/app';
 import { services } from '@/lib/jobs/container';
 import { isValidSlug } from '@/lib/jobs/service';
@@ -75,8 +78,11 @@ export default async function WrappedPage({ params, searchParams }: Props) {
   const wrapped = record.wrapped;
   const pageUrl = `${siteUrl()}/w/${slug}`;
   const text = shareText(wrapped);
-  const cards = wrappedCards(wrapped);
+  const comparison = await compareShipped(app.store, wrapped, app.limits.compareMinStartups, app.logger);
+  const cards = wrappedCards(wrapped, comparison);
   const missing = Object.values(wrapped.cards).filter((card) => card.status !== 'ok').length;
+
+  const name = displayName(wrapped);
 
   return (
     <div className="pt-10 sm:pt-14">
@@ -87,13 +93,16 @@ export default async function WrappedPage({ params, searchParams }: Props) {
             __html: "<style>[data-seen='false'] *{animation:none!important}</style>",
           }}
         />
-        <p className={`wr-pop ${ui.eyebrow}`}>Wrapped {wrapped.year}</p>
-        <h1 className="mt-2 text-[32px] leading-[38px] font-normal text-heading sm:text-5xl sm:leading-[54px]">
-          <Letters text={displayName(wrapped)} at={150} step={40} />
+        <p className={`wr-pop ${ui.mono} text-primary-pressed`}>Startup Wrapped · {wrapped.year}</p>
+        <h1 className="mt-3 font-serif text-[44px] leading-[1] font-normal tracking-[-0.02em] text-heading sm:text-[64px]">
+          <Letters text={`${name},`} at={150} step={40} />
+          <span className="wr-rise block text-primary italic" style={delay(450)}>
+            your {wrapped.year}, wrapped.
+          </span>
         </h1>
         <p
-          className="wr-rise mt-2 flex flex-wrap items-center justify-center gap-x-3 text-sm text-muted"
-          style={delay(350)}
+          className="wr-rise mt-4 flex flex-wrap items-center justify-center gap-x-3 font-mono text-sm text-muted"
+          style={delay(550)}
         >
           <a className="hover:text-text hover:underline" href={wrapped.site.url}>
             {wrapped.site.domain}
@@ -101,7 +110,7 @@ export default async function WrappedPage({ params, searchParams }: Props) {
           {wrapped.handle && <span>{wrapped.handle}</span>}
         </p>
         {wrapped.profile.oneLiner && (
-          <p className="wr-rise mx-auto mt-4 max-w-[52ch] text-text" style={delay(450)}>
+          <p className="wr-rise mx-auto mt-3 max-w-[52ch] text-text" style={delay(650)}>
             {wrapped.profile.oneLiner}
           </p>
         )}
@@ -123,46 +132,89 @@ export default async function WrappedPage({ params, searchParams }: Props) {
       </header>
 
       <div className="mt-10 animate-rise">
-        <Carousel slides={cards} labels={CARD_LABELS} />
+        <Carousel
+          slides={cards}
+          labels={CARD_LABELS}
+          skipTo={{ href: '#summary', label: 'Skip to summary' }}
+          cues={cardCues(wrapped)}
+        />
       </div>
 
-      <section aria-labelledby="share-title" className={`${ui.container} mt-20 max-w-[880px]!`}>
-        <h2 id="share-title" className="text-2xl font-normal text-heading">
-          Share your Wrapped
-        </h2>
-        <p className="mt-2 text-text">
-          The image below goes with your link on X and LinkedIn. You can also download it.
-        </p>
-        <div className="mt-6 overflow-hidden rounded-lg border border-border">
-          <img
-            src={`/api/og/${slug}`}
-            alt={imageAlt(wrapped)}
-            width={1200}
-            height={630}
-            className="block h-auto w-full"
-          />
+      <section
+        id="summary"
+        aria-labelledby="summary-title"
+        className={`${ui.container} mt-20 max-w-[1040px]! scroll-mt-8`}
+      >
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className={ui.mono}>Your year at a glance</p>
+            <h2 id="summary-title" className={`${ui.title} mt-2`}>
+              That’s a wrap, <em className="text-primary">{name}</em>.
+            </h2>
+          </div>
+          <a href="#rival" className={ui.buttonInk}>
+            Wrap a rival
+          </a>
         </div>
-        <div className="mt-6">
-          <ShareBar
-            pageUrl={pageUrl}
-            text={text}
-            links={shareLinks(pageUrl, text)}
-            imageUrl={`/api/og/${slug}`}
-            storyUrl={`/api/og/${slug}?format=story`}
-            fileBase={`${wrapped.site.domain}-wrapped-${wrapped.year}`}
-          />
+        <div className="mt-8">
+          <Summary wrapped={wrapped} comparison={comparison} />
         </div>
       </section>
 
-      <section aria-labelledby="reel-title" className={`${ui.container} mt-12 max-w-[880px]!`}>
-        <ReelMaker reel={buildReel(wrapped, new URL(siteUrl()).host)} fileName={reelFileName(wrapped)} />
+      <section aria-labelledby="share-title" className={`${ui.container} mt-20 max-w-[1040px]!`}>
+        <div className="grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center">
+          <div>
+            <p className={ui.mono}>Share</p>
+            <h2 id="share-title" className={`${ui.title} mt-2`}>
+              Share your receipt
+            </h2>
+            <p className="mt-3 max-w-[48ch] text-text">
+              This image goes with your link on X and LinkedIn. The story version is sized for Instagram and
+              LinkedIn stories.
+            </p>
+            <div className="mt-6">
+              <ShareBar
+                pageUrl={pageUrl}
+                text={text}
+                links={shareLinks(pageUrl, text)}
+                imageUrl={`/api/og/${slug}`}
+                storyUrl={`/api/og/${slug}?format=story`}
+                fileBase={`${wrapped.site.domain}-wrapped-${wrapped.year}`}
+              />
+            </div>
+          </div>
+          <div className="receipt-lift">
+            <img
+              src={`/api/og/${slug}`}
+              alt={imageAlt(wrapped)}
+              width={1200}
+              height={630}
+              className="block h-auto w-full"
+            />
+          </div>
+        </div>
       </section>
 
-      <section aria-label="How we made this" className={`${ui.container} mt-16 max-w-[880px]!`}>
+      <section aria-labelledby="reel-title" className={`${ui.container} mt-16 max-w-[1040px]!`}>
+        <ReelMaker
+          reel={buildReel(wrapped, new URL(siteUrl()).host, comparison)}
+          fileName={reelFileName(wrapped)}
+        />
+      </section>
+
+      <section
+        id="rival"
+        aria-labelledby="rival-title"
+        className={`${ui.container} mt-16 max-w-[1040px]! scroll-mt-8`}
+      >
+        <RivalPanel wrapped={wrapped} />
+      </section>
+
+      <section aria-label="How we made this" className={`${ui.container} mt-16 max-w-[1040px]!`}>
         <HowWeMadeThis wrapped={wrapped} />
       </section>
 
-      <div className={`${ui.container} mt-20 border-t border-border-soft pt-20`}>
+      <div className={`${ui.container} mt-20 border-t border-rule pt-20`}>
         <BuildYourself />
       </div>
     </div>

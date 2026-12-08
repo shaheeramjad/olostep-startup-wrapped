@@ -3,7 +3,7 @@ import { ui } from './ui/styles';
 
 export function SiteFooter() {
   return (
-    <footer className="mt-24 border-t border-border-soft">
+    <footer className="mt-24 border-t border-rule">
       <div
         className={`${ui.container} flex flex-col gap-3 py-8 text-sm text-muted sm:flex-row sm:items-center sm:justify-between`}
       >

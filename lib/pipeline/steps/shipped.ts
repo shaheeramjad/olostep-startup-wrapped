@@ -286,7 +286,12 @@ export function countShipped(input: ShippedInput): ShippedData | null {
   }
   if (datedAnyYear === 0 && fromListings.length === 0) return null;
   const byKind: Record<PageKind, number> = { changelog: 0, blog: 0, docs: 0, product: 0 };
-  for (const page of [...counted, ...fromListings]) byKind[page.kind]++;
+  const byMonth: number[] = Array.from({ length: 12 }, () => 0);
+  for (const page of [...counted, ...fromListings]) {
+    byKind[page.kind]++;
+    const month = Number(page.date.slice(5, 7)) - 1;
+    if (month >= 0 && month < 12) byMonth[month] = (byMonth[month] ?? 0) + 1;
+  }
 
   const highlights = [...counted, ...fromListings]
     .filter((entry) => entry.title)
@@ -301,6 +306,7 @@ export function countShipped(input: ShippedInput): ShippedData | null {
     total: counted.length + fromListings.length,
     estimated: fromListings.length > 0 || counted.some((page) => page.dateSource !== 'url'),
     byKind,
+    byMonth,
     listingEntries: fromListings.length,
     highlights,
     urlsScanned: candidates.size,

@@ -9,7 +9,11 @@ export function themeCss(): string {
   const kebab = (name: string) => name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
   const vars: string[] = [];
   for (const [name, value] of Object.entries(color)) vars.push(`--olo-${kebab(name)}: ${value};`);
-  vars.push(`--olo-font-sans: ${font.sans};`, `--olo-font-mono: ${font.mono};`);
+  vars.push(
+    `--olo-font-sans: ${font.sans};`,
+    `--olo-font-mono: ${font.mono};`,
+    `--olo-font-serif: ${font.serif};`,
+  );
   for (const [name, [size, line]] of Object.entries(type)) {
     vars.push(`--olo-text-${name}: ${size / 16}rem;`, `--olo-text-${name}-lh: ${line / size};`);
   }

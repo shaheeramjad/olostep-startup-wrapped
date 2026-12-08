@@ -41,6 +41,13 @@ export interface Store {
   increment(key: string, by: number, ttlSeconds: number): Promise<number>;
   /** Current values (0 for missing counters), in the order of `keys`. */
   getCounters(keys: readonly string[]): Promise<number[]>;
+  /**
+   * Sets `member`'s score on a leaderboard (replacing an earlier one). The board expires
+   * `ttlSeconds` after the latest write. Used to compare a startup with the others we've wrapped.
+   */
+  setScore(board: string, member: string, score: number, ttlSeconds: number): Promise<void>;
+  /** How many members score strictly below `score`, and how many there are in all. */
+  rankScore(board: string, score: number): Promise<{ below: number; total: number }>;
   /** For /api/health: which implementation is running. */
   readonly kind: 'memory' | 'upstash';
 }

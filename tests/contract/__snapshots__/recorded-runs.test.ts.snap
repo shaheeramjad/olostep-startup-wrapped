@@ -33,6 +33,20 @@ exports[`recorded run: cal.com > produces a Wrapped from the recorded responses 
       "docs": 0,
       "product": 0,
     },
+    "byMonth": [
+      9,
+      17,
+      15,
+      17,
+      13,
+      22,
+      28,
+      24,
+      20,
+      11,
+      19,
+      1,
+    ],
     "estimated": true,
     "highlights": [
       {
@@ -106,6 +120,20 @@ exports[`recorded run: plausible.io > produces a Wrapped from the recorded respo
       "docs": 0,
       "product": 0,
     },
+    "byMonth": [
+      2,
+      2,
+      2,
+      3,
+      4,
+      6,
+      3,
+      2,
+      5,
+      3,
+      5,
+      0,
+    ],
     "estimated": true,
     "highlights": [
       {
@@ -179,6 +207,20 @@ exports[`recorded run: resend.com > produces a Wrapped from the recorded respons
       "docs": 0,
       "product": 0,
     },
+    "byMonth": [
+      4,
+      3,
+      4,
+      4,
+      3,
+      4,
+      8,
+      13,
+      11,
+      9,
+      4,
+      0,
+    ],
     "estimated": true,
     "highlights": [
       {

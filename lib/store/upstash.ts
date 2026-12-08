@@ -13,6 +13,9 @@ export interface RedisLike {
   incrby(key: string, by: number): Promise<number>;
   expire(key: string, seconds: number): Promise<unknown>;
   mget<T = unknown>(...keys: string[]): Promise<(T | null)[]>;
+  zadd(key: string, score: { score: number; member: string }): Promise<number | null>;
+  zcount(key: string, min: number | string, max: number | string): Promise<number>;
+  zcard(key: string): Promise<number>;
 }
 
 /**
@@ -90,6 +93,20 @@ export class UpstashStore implements Store {
     // The first write creates the counter: give it its expiry once.
     if (value === by) await this.redis.expire(this.key('n', key), ttlSeconds);
     return value;
+  }
+
+  async setScore(board: string, member: string, score: number, ttlSeconds: number) {
+    await this.redis.zadd(this.key('board', board), { score, member });
+    await this.redis.expire(this.key('board', board), ttlSeconds);
+  }
+
+  async rankScore(board: string, score: number) {
+    const key = this.key('board', board);
+    const [below, total] = await Promise.all([
+      this.redis.zcount(key, '-inf', `(${score}`),
+      this.redis.zcard(key),
+    ]);
+    return { below, total };
   }
 
   async getCounters(keys: readonly string[]) {

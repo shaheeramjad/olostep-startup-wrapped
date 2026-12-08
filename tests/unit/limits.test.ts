@@ -104,6 +104,24 @@ class FakeRedis implements RedisLike {
   async mget<T>(...keys: string[]) {
     return keys.map((k) => (this.data.get(k) as T) ?? null);
   }
+  private board(key: string) {
+    const board = (this.data.get(key) as Map<string, number> | undefined) ?? new Map<string, number>();
+    this.data.set(key, board);
+    return board;
+  }
+  async zadd(key: string, { score, member }: { score: number; member: string }) {
+    this.board(key).set(member, score);
+    return 1;
+  }
+  async zcount(key: string, min: number | string, max: number | string) {
+    // Only the shape the store uses: ('-inf', '(n'), strictly below n.
+    expect(min).toBe('-inf');
+    const below = Number(String(max).slice(1));
+    return [...this.board(key).values()].filter((s) => s < below).length;
+  }
+  async zcard(key: string) {
+    return this.board(key).size;
+  }
 }
 
 const record: WrappedRecord = {
@@ -143,6 +161,13 @@ describe('UpstashStore', () => {
     expect(redis.ttl.has('test:n:c')).toBe(false);
     expect(await store.getCounters(['c', 'missing'])).toEqual([3, 0]);
     expect(await store.getCounters([])).toEqual([]);
+
+    await store.setScore('shipped:2026', 'a.dev', 10, 500);
+    await store.setScore('shipped:2026', 'b.dev', 40, 500);
+    await store.setScore('shipped:2026', 'a.dev', 20, 500);
+    expect(redis.ttl.get('test:board:shipped:2026')).toBe(500);
+    expect(await store.rankScore('shipped:2026', 40)).toEqual({ below: 1, total: 2 });
+    expect(await store.rankScore('shipped:2025', 40)).toEqual({ below: 0, total: 0 });
     expect(store.kind).toBe('upstash');
   });
 

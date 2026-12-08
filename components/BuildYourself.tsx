@@ -30,7 +30,7 @@ export function BuildYourself() {
       className="grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center lg:gap-12"
     >
       <div>
-        <h2 id="build-title" className="text-2xl font-normal text-heading">
+        <h2 id="build-title" className={ui.title}>
           Build this yourself
         </h2>
         <p className="mt-3 max-w-[65ch] text-text">

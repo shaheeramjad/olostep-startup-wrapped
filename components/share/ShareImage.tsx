@@ -1,10 +1,12 @@
+import type { ReactNode } from 'react';
 import type { Wrapped } from '@/lib/pipeline/types';
 import { firstSentence, shortDomain } from '@/lib/share/text';
 import { color } from '@/lib/theme/tokens';
 
 /**
- * The share images (docs/design.md §9). Satori renders these: flexbox only, inline styles, and
- * every element with several children needs `display: flex`. Only the hook number is blue.
+ * The share images (docs/design.md §9), in the receipt look of the page: a white receipt with
+ * zigzag edges on the warm desk, the hook in the serif, labels in PT Mono. Satori renders these:
+ * flexbox only, inline styles, and every element with several children needs `display: flex`.
  */
 
 export type ShareFormat = 'landscape' | 'story';
@@ -18,17 +20,183 @@ interface Assets {
   host: string;
 }
 
-function Footer({ assets, size }: { assets: Assets; size: number }) {
+const SERIF = 'Instrument Serif';
+const MONO = 'PT Mono';
+const SANS = 'Roboto';
+
+/** A strip of desk-coloured teeth that makes a straight edge look torn, like a till receipt. */
+function zigzag(width: number, edge: 'top' | 'bottom', tooth = 14): string {
+  const h = tooth / 2;
+  let d = '';
+  for (let x = 0; x < width; x += tooth) {
+    d +=
+      edge === 'top'
+        ? `M${x} 0 L${x + tooth / 2} ${h} L${x + tooth} 0 Z `
+        : `M${x} ${h} L${x + tooth / 2} 0 L${x + tooth} ${h} Z `;
+  }
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${h}"><path d="${d}" fill="${color.desk}"/></svg>`;
+  return `data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`;
+}
+
+/** The receipt slip: white, torn top and bottom, a mono header line. */
+function Slip({
+  width,
+  left,
+  right,
+  pad,
+  label,
+  grow = false,
+  children,
+}: {
+  width: number;
+  left: string;
+  right: string;
+  pad: number;
+  label: number;
+  grow?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        width,
+        position: 'relative',
+        background: color.surface,
+        padding: `${pad * 0.9}px ${pad}px`,
+        boxShadow: '0 24px 48px rgba(10, 37, 64, 0.14)',
+        ...(grow ? { flexGrow: 1 } : {}),
+      }}
+    >
+      <img
+        src={zigzag(width, 'top')}
+        alt=""
+        width={width}
+        height={7}
+        style={{ position: 'absolute', top: 0, left: 0 }}
+      />
+      <img
+        src={zigzag(width, 'bottom')}
+        alt=""
+        width={width}
+        height={7}
+        style={{ position: 'absolute', bottom: 0, left: 0 }}
+      />
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          fontFamily: MONO,
+          fontSize: label,
+          color: color.muted,
+          letterSpacing: label * 0.06,
+          paddingBottom: label * 0.8,
+          borderBottom: `2px dashed ${color.rule}`,
+        }}
+      >
+        <span>{left.toUpperCase()}</span>
+        <span>{right.toUpperCase()}</span>
+      </div>
+      {children}
+    </div>
+  );
+}
+
+/** A round ink stamp: the year in the serif inside two rings. */
+function Stamp({ size }: { size: number }) {
   return (
     <div
       style={{
         display: 'flex',
         alignItems: 'center',
+        justifyContent: 'center',
+        width: size,
+        height: size,
+        borderRadius: size,
+        border: `${Math.round(size * 0.025)}px solid ${color.primary}`,
+        background: color.primarySoft,
+        transform: 'rotate(-12deg)',
+      }}
+    >
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          width: size * 0.74,
+          height: size * 0.74,
+          borderRadius: size,
+          border: `${Math.max(1, Math.round(size * 0.012))}px solid ${color.primary}`,
+          color: color.primary,
+        }}
+      >
+        <span style={{ fontFamily: MONO, fontSize: size * 0.1, letterSpacing: size * 0.012 }}>WRAPPED</span>
+        <span style={{ fontFamily: SERIF, fontSize: size * 0.32, lineHeight: 1 }}>’26</span>
+      </div>
+    </div>
+  );
+}
+
+function Hook({ wrapped, number, label }: { wrapped: Wrapped; number: number; label: number }) {
+  const { hook } = wrapped;
+  const size = hook.value.length > 6 ? number * 0.55 : number;
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column' }}>
+      <div style={{ display: 'flex', alignItems: 'baseline' }}>
+        {hook.approximate && (
+          <span
+            style={{
+              fontFamily: SERIF,
+              fontStyle: 'italic',
+              fontSize: size * 0.36,
+              color: color.muted,
+              marginRight: size * 0.08,
+            }}
+          >
+            about
+          </span>
+        )}
+        <span
+          style={{
+            fontFamily: SERIF,
+            fontSize: size,
+            lineHeight: 0.9,
+            color: color.primary,
+            letterSpacing: -size * 0.03,
+          }}
+        >
+          {hook.value}
+        </span>
+      </div>
+      <span
+        style={{
+          fontFamily: SERIF,
+          fontSize: label,
+          lineHeight: 1.1,
+          color: color.heading,
+          marginTop: label * 0.2,
+        }}
+      >
+        {hook.label}
+      </span>
+    </div>
+  );
+}
+
+function MadeWith({ assets, size, stacked = false }: { assets: Assets; size: number; stacked?: boolean }) {
+  return (
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: stacked ? 'column' : 'row',
+        alignItems: 'center',
+        gap: stacked ? size * 0.5 : 0,
         justifyContent: 'space-between',
-        borderTop: `1px solid ${color.border}`,
-        paddingTop: size,
-        color: color.muted,
+        fontFamily: SANS,
         fontSize: size,
+        color: color.muted,
       }}
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: size * 0.5 }}>
@@ -40,51 +208,7 @@ function Footer({ assets, size }: { assets: Assets; size: number }) {
           height={Math.round(size * 1.3)}
         />
       </div>
-      <span style={{ fontFamily: 'PT Mono' }}>{assets.host}</span>
-    </div>
-  );
-}
-
-function Top({ wrapped, size }: { wrapped: Wrapped; size: number }) {
-  return (
-    <div
-      style={{
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        color: color.muted,
-        fontSize: size,
-      }}
-    >
-      <span style={{ fontFamily: 'PT Mono', color: color.heading }}>{shortDomain(wrapped.site.domain)}</span>
-      <span style={{ letterSpacing: size * 0.08, fontWeight: 500 }}>WRAPPED {wrapped.year}</span>
-    </div>
-  );
-}
-
-function HookBlock({ wrapped, number, label }: { wrapped: Wrapped; number: number; label: number }) {
-  const { hook } = wrapped;
-  const long = hook.value.length > 6;
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column' }}>
-      {hook.approximate && (
-        <span style={{ fontSize: label * 0.8, color: color.muted, fontWeight: 500 }}>About</span>
-      )}
-      <span
-        style={{
-          fontSize: long ? number * 0.55 : number,
-          lineHeight: 1,
-          fontWeight: 600,
-          color: color.primary,
-          letterSpacing: -number * 0.02,
-          marginTop: hook.approximate ? label * 0.1 : 0,
-        }}
-      >
-        {hook.value}
-      </span>
-      <span style={{ fontSize: label, color: color.heading, fontWeight: 500, marginTop: label * 0.35 }}>
-        {hook.label}
-      </span>
+      <span style={{ fontFamily: MONO }}>{assets.host}</span>
     </div>
   );
 }
@@ -101,23 +225,32 @@ export function LandscapeImage({ wrapped, assets }: { wrapped: Wrapped; assets: 
         width: '100%',
         height: '100%',
         display: 'flex',
-        flexDirection: 'column',
-        justifyContent: 'space-between',
-        background: color.paper,
-        padding: 64,
-        fontFamily: 'Roboto',
+        background: color.desk,
+        padding: '36px 56px',
+        gap: 48,
+        fontFamily: SANS,
       }}
     >
-      <Top wrapped={wrapped} size={26} />
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
-        <HookBlock wrapped={wrapped} number={180} label={40} />
+      <Slip
+        width={760}
+        left={shortDomain(wrapped.site.domain)}
+        right={`Wrapped ${wrapped.year}`}
+        pad={40}
+        label={18}
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', marginTop: 28 }}>
+          <Hook wrapped={wrapped} number={170} label={40} />
+        </div>
         {roast && (
           <span
             style={{
+              fontFamily: SERIF,
               fontSize: 28,
-              lineHeight: 1.4,
+              lineHeight: 1.18,
               color: color.text,
-              maxWidth: 1000,
+              marginTop: 'auto',
+              paddingTop: 18,
+              borderTop: `2px dashed ${color.rule}`,
               lineClamp: 2,
               display: 'block',
             }}
@@ -125,28 +258,43 @@ export function LandscapeImage({ wrapped, assets }: { wrapped: Wrapped; assets: 
             “{roast}”
           </span>
         )}
+      </Slip>
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          flex: 1,
+          paddingTop: 30,
+          paddingBottom: 6,
+        }}
+      >
+        <Stamp size={200} />
+        <div
+          style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10, flexShrink: 0 }}
+        >
+          <MadeWith assets={assets} size={22} stacked />
+        </div>
       </div>
-      <Footer assets={assets} size={22} />
     </div>
   );
 }
 
 /** Up to three supporting facts for the story image, skipping the one already used as the hook. */
-function storyFacts(wrapped: Wrapped): string[] {
+function storyFacts(wrapped: Wrapped): [string, string][] {
   const { shipped, words, ai, mentions } = wrapped.cards;
-  const facts: string[] = [];
+  const facts: [string, string][] = [];
   if (shipped.status === 'ok' && !wrapped.hook.label.startsWith('things shipped') && shipped.data.total > 0) {
-    facts.push(`${shipped.data.estimated ? 'About ' : ''}${shipped.data.total} things shipped`);
+    facts.push(['Shipped', `${shipped.data.estimated ? 'about ' : ''}${shipped.data.total}`]);
   }
   if (ai.status === 'ok' && ai.data.answered > 0 && !wrapped.hook.label.startsWith('AI answers')) {
-    facts.push(`In ${ai.data.mentioned} of ${ai.data.answered} AI answers`);
+    facts.push(['AI answers', `${ai.data.mentioned} of ${ai.data.answered}`]);
   }
   const top = words.status === 'ok' ? words.data.topWords[0] : undefined;
-  if (top) facts.push(`Favourite word: “${top.term}”`);
+  if (top) facts.push(['Word of the year', `“${top.term}”`]);
   if (mentions.status === 'ok' && mentions.data.items.length > 0) {
-    facts.push(
-      `${mentions.data.items.length} ${mentions.data.items.length === 1 ? 'place' : 'places'} wrote about you`,
-    );
+    facts.push(['Wrote about you', String(mentions.data.items.length)]);
   }
   return facts.slice(0, 3);
 }
@@ -161,58 +309,68 @@ export function StoryImage({ wrapped, assets }: { wrapped: Wrapped; assets: Asse
         height: '100%',
         display: 'flex',
         flexDirection: 'column',
-        background: color.paper,
+        alignItems: 'center',
+        background: color.desk,
         // Story apps draw their progress bar and profile over the top ~220 px and the reply bar over
         // the bottom ~340 px, so content stays inside that safe zone.
         padding: '220px 80px 340px',
-        fontFamily: 'Roboto',
+        fontFamily: SANS,
       }}
     >
-      <Top wrapped={wrapped} size={34} />
-      <div style={{ display: 'flex', flexDirection: 'column', marginTop: 120 }}>
-        <HookBlock wrapped={wrapped} number={320} label={64} />
-      </div>
-      <div
-        style={{
-          display: 'flex',
-          flexDirection: 'column',
-          marginTop: 80,
-          borderTop: `1px solid ${color.border}`,
-        }}
+      <Slip
+        width={920}
+        left={shortDomain(wrapped.site.domain)}
+        right={`Wrapped ${wrapped.year}`}
+        pad={64}
+        label={28}
+        grow
       >
-        {facts.map((fact) => (
+        <div style={{ display: 'flex', position: 'absolute', top: 120, right: 56 }}>
+          <Stamp size={210} />
+        </div>
+        <div style={{ display: 'flex', flexDirection: 'column', marginTop: 150 }}>
+          <Hook wrapped={wrapped} number={300} label={66} />
+        </div>
+        <div style={{ display: 'flex', flexDirection: 'column', marginTop: 56 }}>
+          {facts.map(([label, value]) => (
+            <div
+              key={label}
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'baseline',
+                padding: '20px 0',
+                borderTop: `2px dashed ${color.rule}`,
+              }}
+            >
+              <span style={{ fontFamily: MONO, fontSize: 28, color: color.muted, letterSpacing: 1.5 }}>
+                {label.toUpperCase()}
+              </span>
+              <span style={{ fontFamily: SERIF, fontSize: 48, color: color.heading }}>{value}</span>
+            </div>
+          ))}
+        </div>
+        {roast && (
           <span
-            key={fact}
             style={{
-              fontSize: 40,
+              fontFamily: SERIF,
+              fontSize: 52,
+              lineHeight: 1.12,
               color: color.heading,
-              padding: '28px 0',
-              borderBottom: `1px solid ${color.border}`,
+              marginTop: 'auto',
+              paddingTop: 36,
+              borderTop: `2px dashed ${color.rule}`,
+              lineClamp: 4,
+              display: 'block',
             }}
           >
-            {fact}
+            “{roast}”
           </span>
-        ))}
-      </div>
-      {roast && (
-        <span
-          style={{
-            fontSize: 40,
-            lineHeight: 1.4,
-            color: color.text,
-            marginTop: 64,
-            lineClamp: 4,
-            display: 'block',
-          }}
-        >
-          “{roast}”
-        </span>
-      )}
+        )}
+      </Slip>
       {/* flexShrink 0: Satori shrinks flex children by default, which ate this gap. */}
-      <div
-        style={{ display: 'flex', flexDirection: 'column', marginTop: 'auto', paddingTop: 56, flexShrink: 0 }}
-      >
-        <Footer assets={assets} size={30} />
+      <div style={{ display: 'flex', flexDirection: 'column', width: 920, marginTop: 40, flexShrink: 0 }}>
+        <MadeWith assets={assets} size={30} />
       </div>
     </div>
   );
@@ -220,7 +378,7 @@ export function StoryImage({ wrapped, assets }: { wrapped: Wrapped; assets: Asse
 
 /** Shown for links whose Wrapped is still running or missing. */
 export function GenericImage({ assets, format }: { assets: Assets; format: ShareFormat }) {
-  const big = format === 'story' ? 120 : 88;
+  const story = format === 'story';
   return (
     <div
       style={{
@@ -229,16 +387,33 @@ export function GenericImage({ assets, format }: { assets: Assets; format: Share
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',
-        background: color.paper,
-        padding: 64,
-        fontFamily: 'Roboto',
+        background: color.desk,
+        padding: story ? '220px 80px 340px' : 64,
+        fontFamily: SANS,
       }}
     >
-      <span style={{ fontSize: 26, color: color.muted, letterSpacing: 2 }}>WRAPPED 2026</span>
-      <span style={{ fontSize: big, lineHeight: 1.1, color: color.heading, maxWidth: 900 }}>
-        Your startup’s year, wrapped
+      <span style={{ fontFamily: MONO, fontSize: 26, color: color.primaryPressed, letterSpacing: 2 }}>
+        STARTUP WRAPPED · 2026
       </span>
-      <Footer assets={assets} size={22} />
+      <div style={{ display: 'flex', flexDirection: 'column' }}>
+        <span
+          style={{ fontFamily: SERIF, fontSize: story ? 150 : 104, lineHeight: 0.95, color: color.heading }}
+        >
+          Your startup’s
+        </span>
+        <span
+          style={{
+            fontFamily: SERIF,
+            fontStyle: 'italic',
+            fontSize: story ? 150 : 104,
+            lineHeight: 0.95,
+            color: color.primary,
+          }}
+        >
+          year, wrapped
+        </span>
+      </div>
+      <MadeWith assets={assets} size={story ? 30 : 22} />
     </div>
   );
 }

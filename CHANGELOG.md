@@ -8,8 +8,31 @@ Breaking changes come with an **Upgrade note**.
 
 ## [Unreleased]
 
+### Changed
+
+- New receipt look across the app, the share images and the reel: white receipts with torn edges
+  on a warm desk, Instrument Serif for the big numbers and words, PT Mono for labels, blue kicker
+  labels and an ink stamp on each card. The progress screen prints as a receipt, the cards play as
+  a story with a segmented progress bar and "Skip to summary", and a new summary shows the whole
+  year at a glance. Muted text is a step darker (`#6B6A66`) so it keeps 4.5:1 on the desk.
+- "How AI sees you" leads with the best rank (for example "#1 on ChatGPT, for 2 of 3 buyer
+  questions") when an answer ranks the startup; otherwise with the mention count, as before.
+
 ### Added
 
+- Things shipped per month: the pipeline now counts the shipped card by month (`byMonth`), shown
+  as a small bar chart on the card, the summary and the reel. Older Wrapped without it skip the
+  chart.
+- "More than N% of the startups we’ve wrapped": each finished Wrapped adds its shipped count to a
+  board for its year, and the shipped card, summary and reel compare with it once
+  `WRAPPED_COMPARE_MIN` (default 25) other startups are on it.
+- "Wrap a rival": a button on the result page and a start form for a competitor's site.
+- The reel loops: its last frame dissolves back into its first.
+- Optional sound for the story: a "Sound off/on" button plays a quiet loop with a whoosh and a
+  printer tick on every card and a hit as each reveal lands. Off by default.
+- The reel is tighter and moves like a story: 27.5 s, a 2 s intro that shows the headline number
+  straight away, a segmented progress bar, receipts that slide in with a printer tick and push in
+  slowly, and a call to action at the end.
 - Wrapped pipeline: homepage, profile, site map and sitemaps, crawl, changelog and blog listings,
   "What you shipped", "Your year in words", "How AI sees you" (ChatGPT and Gemini parsers through
   `/v1/scrapes`), "Around the web" and the roast, run in parallel under a deadline.

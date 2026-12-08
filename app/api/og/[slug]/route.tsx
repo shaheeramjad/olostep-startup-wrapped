@@ -22,13 +22,17 @@ const assets = Promise.all([
   fontFile('roboto-latin-500-normal.woff'),
   fontFile('roboto-latin-600-normal.woff'),
   fontFile('pt-mono-latin-400-normal.woff'),
+  fontFile('instrument-serif-latin-400-normal.woff'),
+  fontFile('instrument-serif-latin-400-italic.woff'),
   readFile(join(process.cwd(), 'public', 'brand', 'olostep-wordmark.svg')),
-]).then(([regular, medium, semibold, mono, wordmark]) => ({
+]).then(([regular, medium, semibold, mono, serif, serifItalic, wordmark]) => ({
   fonts: [
     { name: 'Roboto', data: regular, weight: 400 as const, style: 'normal' as const },
     { name: 'Roboto', data: medium, weight: 500 as const, style: 'normal' as const },
     { name: 'Roboto', data: semibold, weight: 600 as const, style: 'normal' as const },
     { name: 'PT Mono', data: mono, weight: 400 as const, style: 'normal' as const },
+    { name: 'Instrument Serif', data: serif, weight: 400 as const, style: 'normal' as const },
+    { name: 'Instrument Serif', data: serifItalic, weight: 400 as const, style: 'italic' as const },
   ],
   wordmark: `data:image/svg+xml;base64,${wordmark.toString('base64')}`,
 }));

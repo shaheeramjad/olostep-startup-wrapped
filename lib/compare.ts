@@ -1,0 +1,64 @@
+import type { Logger } from './log/logger';
+import type { Wrapped } from './pipeline/types';
+import type { Store } from './store/types';
+
+/**
+ * How a startup's year compares with the other startups we've wrapped: "you shipped more than 82%
+ * of the 140 startups we've wrapped this year". Each finished Wrapped puts its shipped count on a
+ * board for its year (one entry per domain, the latest run wins); pages read the rank live, so the
+ * comparison stays current as more startups are wrapped.
+ */
+
+export interface Comparison {
+  /** Share of the other startups that shipped fewer things, rounded down (so "more than" holds). */
+  percent: number;
+  /** How many other startups it is compared with. */
+  others: number;
+}
+
+/** Kept a little over a year, so a board outlives the year it is about. */
+const BOARD_TTL_SECONDS = 400 * 24 * 60 * 60;
+
+const board = (year: number) => `shipped:${year}`;
+
+/** Puts a finished Wrapped's shipped count on its year's board. No count, nothing to add. */
+export async function recordShipped(store: Store, wrapped: Wrapped): Promise<void> {
+  const shipped = wrapped.cards.shipped;
+  if (shipped.status !== 'ok') return;
+  await store.setScore(board(wrapped.year), wrapped.site.domain, shipped.data.total, BOARD_TTL_SECONDS);
+}
+
+/**
+ * The comparison from raw counts, or null when it would not mean much: too few other startups,
+ * or none that shipped fewer (we don't print "more than 0%").
+ */
+export function comparison(below: number, total: number, minOthers: number): Comparison | null {
+  // The board includes this startup itself.
+  const others = total - 1;
+  if (others < minOthers || below <= 0) return null;
+  return { percent: Math.min(99, Math.floor((below / others) * 100)), others };
+}
+
+/** The live comparison for a Wrapped's page. Never fails the page: a store error means no line. */
+export async function compareShipped(
+  store: Store,
+  wrapped: Wrapped,
+  minOthers: number,
+  logger?: Logger,
+): Promise<Comparison | null> {
+  const shipped = wrapped.cards.shipped;
+  if (shipped.status !== 'ok') return null;
+  try {
+    const { below, total } = await store.rankScore(board(wrapped.year), shipped.data.total);
+    return comparison(below, total, minOthers);
+  } catch (error) {
+    logger?.warn('comparison unavailable', {
+      error: error instanceof Error ? error.message : String(error),
+    });
+    return null;
+  }
+}
+
+/** "More than 82% of the 140 startups we’ve wrapped" — the line under the shipped count. */
+export const comparisonText = (c: Comparison, year: number) =>
+  `More than ${c.percent}% of the ${c.others.toLocaleString('en-US')} startups we’ve wrapped for ${year}`;

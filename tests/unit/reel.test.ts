@@ -126,8 +126,27 @@ describe('buildReel', () => {
       );
       expect((scene.start / BEAT) % 1).toBe(0);
     }
-    expect(reel.duration).toBe(28.5);
+    expect(reel.duration).toBe(27.5);
     expect(reel.duration).toBeLessThanOrEqual(30);
+  });
+
+  test('the shipped scene gets the month chart and the comparison when there are any', () => {
+    const plain = buildReel(wrapped(), 'w.example').scenes[1];
+    expect(plain).toMatchObject({ months: null, compare: null });
+
+    const base = wrapped();
+    const shipped = base.cards.shipped;
+    if (shipped.status !== 'ok') throw new Error('fixture');
+    const months = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 0];
+    const withMonths = wrapped({ shipped: { status: 'ok', data: { ...shipped.data, byMonth: months } } });
+    expect(buildReel(withMonths, 'w.example', { percent: 82, others: 140 }).scenes[1]).toMatchObject({
+      months,
+      compare: 'More than 82% of startups we’ve wrapped',
+    });
+    const empty = wrapped({
+      shipped: { status: 'ok', data: { ...shipped.data, byMonth: Array(12).fill(0) } },
+    });
+    expect(buildReel(empty, 'w.example').scenes[1]).toMatchObject({ months: null });
   });
 
   test('carries the facts each scene shows', () => {
@@ -154,6 +173,9 @@ describe('buildReel', () => {
       ],
     });
     expect(reel.scenes.at(-1)).toMatchObject({ kind: 'outro', site: 'wrapped.example', name: 'Acme' });
+    // The hook is on screen in the first second.
+    expect(reel.scenes[0]).toMatchObject({ kind: 'intro', duration: 2 });
+    expect(reel.scenes[0]).toHaveProperty('teaser', `about ${wrapped().hook.value} ${wrapped().hook.label}`);
   });
 
   test('missing cards are left out, not shown empty', () => {
@@ -175,7 +197,7 @@ describe('buildReel', () => {
   test('sceneAt finds the scene and local time', () => {
     const reel = buildReel(wrapped(), 'w.example');
     expect(sceneAt(reel, 0)).toMatchObject({ index: 0, local: 0 });
-    expect(sceneAt(reel, 3.5)).toMatchObject({ index: 1, local: 0.5 });
+    expect(sceneAt(reel, 3.5)).toMatchObject({ index: 1, local: 1.5 });
     expect(sceneAt(reel, reel.duration + 5).scene.kind).toBe('outro');
   });
 
@@ -196,6 +218,8 @@ describe('score', () => {
     const whooshes = events.filter((e) => e.sound === 'whoosh').map((e) => e.t + 0.3);
     expect(whooshes).toEqual(reel.scenes.slice(1).map((s) => s.start));
     for (const hit of reel.hits) expect(events.some((e) => e.sound === 'crash' && e.t === hit)).toBe(true);
+    const prints = events.filter((e) => e.sound === 'print').map((e) => e.t);
+    expect(prints).toEqual(reel.scenes.slice(1, -1).map((s) => s.start));
   });
 
   test('a drum roll into the confetti, and no kick under the roast before it', () => {

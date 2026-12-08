@@ -55,6 +55,11 @@ export const limitsSchema = z.object({
   perIpPerHour: int(0, 1_000, 3),
   cacheDays: int(0, 90, 7),
   retentionDays: int(1, 3_650, 90),
+  /**
+   * "You shipped more than N% of startups we've wrapped" shows once this many other startups
+   * have a count for the year, so a percentage of three is never presented as a ranking.
+   */
+  compareMinStartups: int(1, 100_000, 25),
 });
 export type Limits = z.infer<typeof limitsSchema>;
 
@@ -75,6 +80,7 @@ const ENV_NAMES: Record<keyof Limits, string> = {
   perIpPerHour: 'WRAPPED_PER_IP_PER_HOUR',
   cacheDays: 'WRAPPED_CACHE_DAYS',
   retentionDays: 'WRAPPED_RETENTION_DAYS',
+  compareMinStartups: 'WRAPPED_COMPARE_MIN',
 };
 
 /** Reads limits from the environment; empty variables fall back to the defaults. Throws on invalid values. */

@@ -72,20 +72,20 @@ export function ReelMaker({ reel, fileName }: { reel: Reel; fileName: string }) 
     navigator.share({ files: [file], title: 'My startup’s year, wrapped' }).catch(() => undefined);
 
   return (
-    <div className="grid gap-6 rounded-lg border border-border bg-paper p-6 sm:grid-cols-[1fr_auto] sm:items-center sm:p-8">
+    <div className="grid gap-6 bg-navy p-6 text-white sm:grid-cols-[1fr_auto] sm:items-center sm:p-10">
       <div>
-        <h2 id="reel-title" className="flex items-center gap-2 text-2xl font-normal text-heading">
-          <Clapperboard aria-hidden size={20} strokeWidth={1.75} className="text-primary" />
-          Make your reel
+        <p className="font-mono text-xs tracking-[.06em] text-primary-light uppercase">Reel · 1080 × 1920</p>
+        <h2 id="reel-title" className="mt-2 font-serif text-[40px] leading-none font-normal sm:text-5xl">
+          Make your <em className="text-primary-light">reel</em>
         </h2>
-        <p className="mt-2 max-w-[52ch] text-text">
+        <p className="mt-3 max-w-[52ch] text-white/85">
           A {seconds}-second vertical video of your Wrapped, with music, sized for Instagram Reels, TikTok,
           YouTube Shorts and LinkedIn. It’s made right here in your browser.
         </p>
 
         <div className="mt-5" aria-live="polite">
           {state.status === 'idle' && (
-            <button type="button" className={ui.buttonPrimary} onClick={make}>
+            <button type="button" className={ui.buttonLight} onClick={make}>
               <Clapperboard aria-hidden size={16} strokeWidth={1.75} />
               Make my reel
             </button>
@@ -93,12 +93,12 @@ export function ReelMaker({ reel, fileName }: { reel: Reel; fileName: string }) 
 
           {state.status === 'working' && (
             <div className="max-w-sm">
-              <div className="flex items-center justify-between text-sm text-text">
+              <div className="flex items-center justify-between text-sm text-white">
                 <span>Making your reel…</span>
-                <span className="text-muted tabular">{Math.round(state.progress * 100)}%</span>
+                <span className="text-white/75 tabular">{Math.round(state.progress * 100)}%</span>
               </div>
               <div
-                className="mt-2 h-2 overflow-hidden rounded-full bg-primary-soft"
+                className="mt-2 h-2 overflow-hidden rounded-full bg-white/15"
                 role="progressbar"
                 aria-label="Making your reel"
                 aria-valuemin={0}
@@ -106,13 +106,13 @@ export function ReelMaker({ reel, fileName }: { reel: Reel; fileName: string }) 
                 aria-valuenow={Math.round(state.progress * 100)}
               >
                 <div
-                  className="h-2 rounded-full bg-primary transition-[width] duration-200 ease-olo"
+                  className="h-2 rounded-full bg-primary-light transition-[width] duration-200 ease-olo"
                   style={{ width: `${Math.max(3, state.progress * 100)}%` }}
                 />
               </div>
               <button
                 type="button"
-                className={`${ui.link} mt-3 cursor-pointer text-sm`}
+                className="mt-3 cursor-pointer text-sm text-white underline underline-offset-[3px]"
                 onClick={() => abort.current?.abort()}
               >
                 Cancel
@@ -123,13 +123,13 @@ export function ReelMaker({ reel, fileName }: { reel: Reel; fileName: string }) 
           {state.status === 'done' && (
             <div className="flex flex-wrap gap-2">
               {canShareFile && (
-                <button type="button" className={ui.buttonPrimary} onClick={() => share(state.file)}>
+                <button type="button" className={ui.buttonLight} onClick={() => share(state.file)}>
                   <Share2 aria-hidden size={16} strokeWidth={1.75} />
                   Share reel
                 </button>
               )}
               <a
-                className={canShareFile ? ui.buttonSecondary : ui.buttonPrimary}
+                className={canShareFile ? ui.buttonOnDark : ui.buttonLight}
                 href={state.url}
                 download={fileName}
               >
@@ -140,15 +140,15 @@ export function ReelMaker({ reel, fileName }: { reel: Reel; fileName: string }) 
           )}
 
           {state.status === 'unsupported' && (
-            <p className="text-sm text-text">
+            <p className="text-sm text-white/85">
               This browser can’t make videos. Open this page in Chrome, Edge or Safari to make your reel.
             </p>
           )}
 
           {state.status === 'failed' && (
             <div className="flex flex-wrap items-center gap-3">
-              <p className="text-sm text-text">{state.message}</p>
-              <button type="button" className={ui.buttonSecondary} onClick={make}>
+              <p className="text-sm text-white/85">{state.message}</p>
+              <button type="button" className={ui.buttonOnDark} onClick={make}>
                 Try again
               </button>
             </div>
@@ -159,7 +159,7 @@ export function ReelMaker({ reel, fileName }: { reel: Reel; fileName: string }) 
       {state.status === 'done' && (
         <video
           src={state.url}
-          className="mx-auto aspect-[9/16] w-[220px] rounded-lg border border-border bg-navy sm:w-[240px]"
+          className="mx-auto aspect-[9/16] w-[220px] rounded-lg border border-white/20 bg-navy sm:w-[240px]"
           controls
           playsInline
           autoPlay

@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   icons: { icon: '/brand/olostep-icon-256.png' },
 };
 
-export const viewport: Viewport = { themeColor: color.surface, width: 'device-width', initialScale: 1 };
+export const viewport: Viewport = { themeColor: color.desk, width: 'device-width', initialScale: 1 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (

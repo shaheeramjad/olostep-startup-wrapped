@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { z } from 'zod';
 import type { Limits } from '../config/limits';
 import type { RateLimiter } from '../limits/rateLimit';
+import { recordShipped } from '../compare';
 import type { Logger } from '../log/logger';
 import { recordFinished, recordStarted, reserveDailySlot, usageOf } from '../usage/daily';
 import { err, ok, type Result } from '../result';
@@ -263,6 +264,13 @@ export async function executeJob(
     if (result.ok) {
       await save({ ...record, status: 'complete', wrapped: result.value, updatedAt });
       if (!isWorthCaching(result.value)) await store.clearLatestSlug(record.domain);
+      // For "more than N% of startups we've wrapped". A failed write only costs that line.
+      await recordShipped(store, result.value).catch((error: unknown) => {
+        logger.error('comparison write failed', {
+          slug: record.slug,
+          error: error instanceof Error ? error.message : String(error),
+        });
+      });
     } else {
       await save({
         ...record,

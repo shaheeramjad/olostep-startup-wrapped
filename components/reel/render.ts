@@ -54,7 +54,11 @@ async function loadWordmark(fill: string): Promise<{ image: CanvasImageSource; r
 
 export async function loadAssets(white: string, navy: string): Promise<ReelAssets> {
   const [w, n] = await Promise.all([loadWordmark(white), loadWordmark(navy)]);
-  await document.fonts.load(`400 40px "PT Mono"`).catch(() => undefined);
+  await Promise.all(
+    [`400 40px "PT Mono"`, `400 40px "Instrument Serif"`, `italic 400 40px "Instrument Serif"`].map((f) =>
+      document.fonts.load(f).catch(() => undefined),
+    ),
+  );
   return {
     wordmarkWhite: w?.image ?? null,
     wordmarkNavy: n?.image ?? null,

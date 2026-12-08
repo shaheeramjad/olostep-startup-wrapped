@@ -1,24 +1,80 @@
 'use client';
 
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Volume2, VolumeX } from 'lucide-react';
 import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import type { CardCue, StorySound } from './story/sound';
+import { ui } from './ui/styles';
 
 /**
- * Swipeable cards. Native horizontal scrolling with scroll-snap does the swiping (touch, trackpad,
+ * The story: swipeable receipt cards under a segmented progress bar. Native horizontal scrolling with scroll-snap does the swiping (touch, trackpad,
  * shift+wheel); the buttons, dots and arrow keys move one card at a time.
  *
  * Each slide carries data-seen: "false" until it first becomes the active card, which holds its
  * reveal animations (app/globals.css) so each card plays them once, when the person gets to it.
  */
-export function Carousel({ slides, labels }: { slides: ReactNode[]; labels: string[] }) {
+export function Carousel({
+  slides,
+  labels,
+  skipTo,
+  cues,
+}: {
+  slides: ReactNode[];
+  labels: string[];
+  /** When each card's big moment lands, for the optional sound. No cues, no sound button. */
+  cues?: CardCue[];
+  /** The middle button: jump past the story, to the summary. */
+  skipTo?: { href: string; label: string };
+}) {
   const track = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
   const [seen, setSeen] = useState<ReadonlySet<number>>(() => new Set([0]));
   const baseId = useId();
+  const [soundOn, setSoundOn] = useState(false);
+  const [canPlay, setCanPlay] = useState(false);
+  const sound = useRef<StorySound | null>(null);
+  const seenRef = useRef<Set<number>>(new Set([0]));
 
   useEffect(() => {
     setSeen((previous) => (previous.has(active) ? previous : new Set(previous).add(active)));
+    // Sound follows the card: a cut on every change, the reveal's cues only the first time.
+    const first = !seenRef.current.has(active);
+    seenRef.current.add(active);
+    if (soundOn) sound.current?.card(cues?.[active], first);
+    // Only a change of card plays a cue; turning sound on is handled in toggleSound.
   }, [active]);
+
+  useEffect(() => setCanPlay(typeof AudioContext !== 'undefined'), []);
+
+  // Quiet when the tab is hidden, back when it returns; closed when the page goes.
+  useEffect(() => {
+    if (!soundOn) return;
+    const onVisibility = () => {
+      if (document.hidden) void sound.current?.stop();
+      else void sound.current?.start();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => document.removeEventListener('visibilitychange', onVisibility);
+  }, [soundOn]);
+  useEffect(() => () => sound.current?.close(), []);
+
+  const toggleSound = async () => {
+    if (soundOn) {
+      setSoundOn(false);
+      await sound.current?.stop();
+      return;
+    }
+    setSoundOn(true);
+    try {
+      if (!sound.current) {
+        const { StorySound } = await import('./story/sound');
+        sound.current = new StorySound();
+      }
+      await sound.current.start();
+      sound.current.card(cues?.[active], false);
+    } catch {
+      setSoundOn(false);
+    }
+  };
 
   const goTo = useCallback(
     (index: number) => {
@@ -68,15 +124,57 @@ export function Carousel({ slides, labels }: { slides: ReactNode[]; labels: stri
     event.preventDefault();
   };
 
+  const navButton =
+    'grid size-11 cursor-pointer place-items-center rounded-full border border-heading/25 bg-transparent text-heading transition-colors duration-150 ease-olo hover:bg-surface disabled:cursor-not-allowed disabled:border-border disabled:text-subtle';
+
   return (
     <section aria-roledescription="carousel" aria-label="Your Wrapped cards" className="relative">
+      {cues && canPlay && (
+        <div className="mx-auto mb-2 flex max-w-[560px] justify-end px-4 sm:px-0">
+          <button
+            type="button"
+            onClick={toggleSound}
+            aria-pressed={soundOn}
+            className="relative inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full after:absolute after:-inset-1 after:content-['']  border border-heading/20 px-3 font-mono text-xs tracking-[.06em] text-heading uppercase transition-colors duration-150 ease-olo hover:bg-surface"
+          >
+            {soundOn ? (
+              <Volume2 aria-hidden size={16} strokeWidth={1.75} />
+            ) : (
+              <VolumeX aria-hidden size={16} strokeWidth={1.75} />
+            )}
+            {soundOn ? 'Sound on' : 'Sound off'}
+          </button>
+        </div>
+      )}
+      {/* Story progress: one segment per card, filled up to the current one. Also the tab list. */}
+      <div role="tablist" aria-label="Cards" className="mx-auto mb-6 flex max-w-[560px] gap-1.5 px-4 sm:px-0">
+        {labels.map((label, index) => (
+          <button
+            key={label}
+            type="button"
+            role="tab"
+            aria-selected={index === active}
+            aria-controls={`${baseId}-slide-${index}`}
+            aria-label={label}
+            onClick={() => goTo(index)}
+            className="group flex h-6 flex-1 cursor-pointer items-center"
+          >
+            <span
+              className={`block h-1 w-full rounded-full transition-colors duration-200 ease-olo ${
+                index <= active ? 'bg-heading' : 'bg-heading/15 group-hover:bg-heading/30'
+              }`}
+            />
+          </button>
+        ))}
+      </div>
+
       <div
         ref={track}
         tabIndex={0}
         onKeyDown={onKeyDown}
         // `relative` makes the track the slides' offsetParent, so offsetLeft is measured inside the
         // scrolling track (centring and the active card both depend on it).
-        className="snap-carousel relative flex gap-4 overflow-x-auto px-4 pb-1 outline-none sm:px-[max(1.5rem,calc(50%-280px))]"
+        className="snap-carousel relative flex gap-4 overflow-x-auto px-4 pt-2 pb-6 outline-none sm:px-[max(1.5rem,calc(50%-280px))]"
       >
         {slides.map((slide, index) => (
           <div
@@ -87,7 +185,7 @@ export function Carousel({ slides, labels }: { slides: ReactNode[]; labels: stri
             aria-label={`${index + 1} of ${slides.length}: ${labels[index]}`}
             data-seen={seen.has(index) ? 'true' : 'false'}
             className={`w-[88%] shrink-0 snap-center transition-opacity duration-200 ease-olo sm:w-[560px] ${
-              index === active ? 'opacity-100' : 'opacity-60'
+              index === active ? 'opacity-100' : 'opacity-50'
             }`}
             onClick={() => index !== active && goTo(index)}
           >
@@ -96,42 +194,27 @@ export function Carousel({ slides, labels }: { slides: ReactNode[]; labels: stri
         ))}
       </div>
 
-      <div className="mt-6 flex items-center justify-center gap-4">
+      <div className="mt-4 flex items-center justify-center gap-3">
         <button
           type="button"
           onClick={() => goTo(active - 1)}
           disabled={active === 0}
           aria-label="Previous card"
-          className="grid size-11 cursor-pointer place-items-center rounded-full border border-border bg-surface text-text transition-colors duration-150 ease-olo hover:bg-paper disabled:cursor-not-allowed disabled:text-subtle"
+          className={navButton}
         >
           <ChevronLeft aria-hidden size={20} strokeWidth={1.75} />
         </button>
-        <div role="tablist" aria-label="Cards" className="flex items-center">
-          {labels.map((label, index) => (
-            <button
-              key={label}
-              type="button"
-              role="tab"
-              aria-selected={index === active}
-              aria-controls={`${baseId}-slide-${index}`}
-              aria-label={label}
-              onClick={() => goTo(index)}
-              className="grid size-6 cursor-pointer place-items-center"
-            >
-              <span
-                className={`block h-1.5 rounded-full transition-all duration-200 ease-olo ${
-                  index === active ? 'w-5 bg-primary' : 'w-1.5 bg-border'
-                }`}
-              />
-            </button>
-          ))}
-        </div>
+        {skipTo && (
+          <a href={skipTo.href} className={`${ui.buttonInk} h-11`}>
+            {skipTo.label}
+          </a>
+        )}
         <button
           type="button"
           onClick={() => goTo(active + 1)}
           disabled={active === slides.length - 1}
           aria-label="Next card"
-          className="grid size-11 cursor-pointer place-items-center rounded-full border border-border bg-surface text-text transition-colors duration-150 ease-olo hover:bg-paper disabled:cursor-not-allowed disabled:text-subtle"
+          className={navButton}
         >
           <ChevronRight aria-hidden size={20} strokeWidth={1.75} />
         </button>

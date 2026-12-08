@@ -1,5 +1,7 @@
 @import 'tailwindcss';
 @import '@fontsource/pt-mono/400.css';
+@import '@fontsource/instrument-serif/400.css';
+@import '@fontsource/instrument-serif/400-italic.css';
 
 /*
  * Design tokens come from lib/theme/tokens.ts as --olo-* variables (rendered in app/layout.tsx).
@@ -20,9 +22,13 @@
   --color-navy: var(--olo-navy);
   --color-success: var(--olo-success);
   --color-danger: var(--olo-danger);
+  --color-desk: var(--olo-desk);
+  --color-rule: var(--olo-rule);
+  --color-primary-light: var(--olo-primary-light);
 
   --font-sans: var(--olo-font-sans);
   --font-mono: var(--olo-font-mono);
+  --font-serif: var(--olo-font-serif);
 
   --text-xs: var(--olo-text-xs);
   --text-xs--line-height: var(--olo-text-xs-lh);
@@ -53,7 +59,7 @@
     text-rendering: optimizeLegibility;
   }
   body {
-    @apply bg-surface text-text font-sans text-base antialiased;
+    @apply bg-desk text-text font-sans text-base antialiased;
   }
   :focus-visible {
     outline: 2px solid var(--olo-primary);
@@ -77,6 +83,38 @@
   }
   .snap-carousel::-webkit-scrollbar {
     display: none;
+  }
+
+  /*
+   * The receipt (docs/design.md §5): a white slip with torn, zigzag top and bottom edges, lifted
+   * off the desk by a soft shadow. The edges are a mask, so the receipt can hold any background.
+   * Wrap it in .receipt-lift for the shadow (a mask would cut a box-shadow off).
+   */
+  .receipt {
+    --zz: 12px;
+    padding-block: calc(var(--zz) + 1.25rem);
+    -webkit-mask:
+      conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / var(--zz) 51% repeat-x,
+      conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / var(--zz) 51%
+        repeat-x;
+    mask:
+      conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / var(--zz) 51% repeat-x,
+      conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / var(--zz) 51%
+        repeat-x;
+  }
+  .receipt-lift {
+    filter: drop-shadow(0 18px 30px rgb(10 37 64 / 0.12)) drop-shadow(0 1px 2px rgb(10 37 64 / 0.08));
+  }
+  /* A dashed rule, like the perforations between sections of a till receipt. */
+  .rule-dashed {
+    border-top: 1.5px dashed var(--olo-rule);
+  }
+  /* Display type: the serif, tight, for one big number or word. */
+  .display {
+    font-family: var(--olo-font-serif);
+    font-weight: 400;
+    letter-spacing: -0.03em;
+    line-height: 0.9;
   }
 }
 
@@ -156,6 +194,11 @@
     transform: scaleX(0);
   }
 }
+@keyframes wr-grow-y {
+  from {
+    transform: scaleY(0);
+  }
+}
 @keyframes wr-stamp {
   0% {
     opacity: 0;
@@ -232,6 +275,10 @@
   transform-origin: left center;
   animation: wr-grow 800ms cubic-bezier(0.16, 1, 0.3, 1) var(--d, 0ms) both;
 }
+.wr-grow-y {
+  transform-origin: bottom;
+  animation: wr-grow-y 700ms cubic-bezier(0.16, 1, 0.3, 1) var(--d, 0ms) both;
+}
 .wr-stamp {
   animation: wr-stamp 380ms cubic-bezier(0.2, 0, 0, 1) var(--d, 0ms) both;
 }
@@ -259,6 +306,7 @@
     .wr-letter,
     .wr-word,
     .wr-grow,
+    .wr-grow-y,
     .wr-stamp,
     .wr-clip,
     .wr-wiggle,

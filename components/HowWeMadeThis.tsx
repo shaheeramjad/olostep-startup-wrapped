@@ -35,7 +35,7 @@ export function HowWeMadeThis({ wrapped }: { wrapped: Wrapped }) {
     .filter((group) => group.items.length > 0);
 
   return (
-    <details className="group rounded-lg border border-border">
+    <details className="group rounded-lg border border-rule bg-surface">
       <summary className="flex cursor-pointer list-none items-center gap-2 px-5 py-4 text-heading [&::-webkit-details-marker]:hidden">
         <ChevronRight
           aria-hidden

@@ -27,10 +27,10 @@ function LimitPanel({
   return (
     <div
       role="status"
-      className="w-full max-w-[600px] rounded-lg border border-border bg-paper p-6 text-left sm:p-8"
+      className="w-full max-w-[600px] rounded-lg border border-rule bg-surface p-6 text-left sm:p-8"
     >
       <Hourglass aria-hidden size={24} strokeWidth={1.75} className="text-muted" />
-      <h2 className="mt-4 text-xl text-heading">{LIMIT_TITLES[status.code]}</h2>
+      <h2 className="mt-4 font-serif text-[32px] leading-none text-heading">{LIMIT_TITLES[status.code]}</h2>
       <p className="mt-2 max-w-[52ch] text-text">{status.message}</p>
       <p className="mt-2 max-w-[52ch] text-text">
         The whole app is open source: with your own Olostep key there are no limits but your credits.
@@ -49,8 +49,13 @@ function LimitPanel({
   );
 }
 
-/** The URL window from olostep.com, with optional name and handle, posting to /api/wrapped. */
-export function StartForm() {
+/**
+ * The URL window from olostep.com, with optional name and handle, posting to /api/wrapped.
+ * `variant="rival"` is the same form for wrapping a competitor from a result page: its own labels,
+ * and no name or handle (those are the founder's own).
+ */
+export function StartForm({ variant = 'own' }: { variant?: 'own' | 'rival' }) {
+  const rival = variant === 'rival';
   const router = useRouter();
   const [url, setUrl] = useState('');
   const [name, setName] = useState('');
@@ -63,7 +68,10 @@ export function StartForm() {
   async function submit(event: FormEvent) {
     event.preventDefault();
     if (!url.trim()) {
-      setStatus({ state: 'error', message: 'Enter your startup’s website.' });
+      setStatus({
+        state: 'error',
+        message: rival ? 'Enter your rival’s website.' : 'Enter your startup’s website.',
+      });
       input.current?.focus();
       return;
     }
@@ -107,17 +115,12 @@ export function StartForm() {
   return (
     <form onSubmit={submit} noValidate className="w-full max-w-[600px]">
       <div
-        className={`overflow-hidden rounded-lg border bg-surface text-left transition-colors duration-200 ease-olo ${
-          invalid ? 'border-danger' : 'border-border focus-within:border-primary'
+        className={`overflow-hidden rounded-[14px] border-[1.5px] bg-surface text-left shadow-[0_10px_24px_rgb(10_37_64/.08)] transition-colors duration-200 ease-olo ${
+          invalid ? 'border-danger' : 'border-heading focus-within:border-primary'
         }`}
       >
-        <div aria-hidden className="flex h-8 items-center gap-1.5 border-b border-border-soft bg-paper px-3">
-          <span className="size-2 rounded-full bg-border" />
-          <span className="size-2 rounded-full bg-border" />
-          <span className="size-2 rounded-full bg-border" />
-        </div>
         <div className="flex items-center gap-2 p-2 pl-4">
-          <span aria-hidden className="text-base text-muted select-none">
+          <span aria-hidden className="font-mono text-base text-muted select-none">
             https://
           </span>
           <input
@@ -128,8 +131,8 @@ export function StartForm() {
             autoComplete="url"
             autoCapitalize="none"
             spellCheck={false}
-            placeholder="yourstartup.com"
-            aria-label="Your startup’s website"
+            placeholder={rival ? 'rival.com' : 'yourstartup.com'}
+            aria-label={rival ? 'Your rival’s website' : 'Your startup’s website'}
             aria-invalid={invalid}
             aria-describedby={invalid ? errorId : undefined}
             value={url}
@@ -139,7 +142,7 @@ export function StartForm() {
               if (invalid) setStatus({ state: 'idle' });
             }}
             onBlur={() => setUrl((value) => value.trim().replace(/^https?:\/\//i, ''))}
-            className="h-12 min-w-0 flex-1 bg-transparent text-base text-heading outline-none placeholder:text-muted disabled:text-muted"
+            className="h-12 min-w-0 flex-1 bg-transparent font-mono text-base text-heading outline-none placeholder:text-muted disabled:text-muted"
           />
           <button
             type="submit"
@@ -151,7 +154,9 @@ export function StartForm() {
             ) : (
               <ArrowRight aria-hidden size={16} strokeWidth={1.75} className="sm:order-last" />
             )}
-            <span className="sr-only sm:not-sr-only">{submitting ? 'Starting…' : 'Make my Wrapped'}</span>
+            <span className="sr-only sm:not-sr-only">
+              {submitting ? 'Starting…' : rival ? 'Wrap them' : 'Make my Wrapped'}
+            </span>
           </button>
         </div>
       </div>
@@ -165,67 +170,71 @@ export function StartForm() {
         )}
       </div>
 
-      <div className="mt-2 flex flex-wrap items-center justify-center gap-2 text-sm text-muted">
-        <span>Try</span>
-        {EXAMPLES.map((example) => (
-          <button
-            key={example}
-            type="button"
-            disabled={submitting}
-            onClick={() => {
-              setUrl(example);
-              setStatus({ state: 'idle' });
-              input.current?.focus();
-            }}
-            className="cursor-pointer rounded-full border border-border-soft px-3 py-1 text-sm text-text transition-colors duration-150 ease-olo hover:border-border hover:bg-paper"
-          >
-            {example}
-          </button>
-        ))}
-      </div>
+      {!rival && (
+        <>
+          <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-muted">
+            <span>Try</span>
+            {EXAMPLES.map((example) => (
+              <button
+                key={example}
+                type="button"
+                disabled={submitting}
+                onClick={() => {
+                  setUrl(example);
+                  setStatus({ state: 'idle' });
+                  input.current?.focus();
+                }}
+                className="cursor-pointer rounded-full border border-rule bg-surface/60 px-3 py-1 font-mono text-xs text-text transition-colors duration-150 ease-olo hover:border-heading/40 hover:bg-surface"
+              >
+                {example}
+              </button>
+            ))}
+          </div>
 
-      <details className="group mx-auto mt-6 max-w-[440px] text-left">
-        <summary className="flex cursor-pointer list-none items-center justify-center gap-1 text-sm text-muted hover:text-text [&::-webkit-details-marker]:hidden">
-          <ChevronRight
-            aria-hidden
-            size={16}
-            strokeWidth={1.75}
-            className="transition-transform duration-200 ease-olo group-open:rotate-90"
-          />
-          Add a name and handle (optional)
-        </summary>
-        <div className="mt-4 grid gap-4 sm:grid-cols-2">
-          <label className="grid gap-1.5 text-sm text-heading">
-            Startup name
-            <input
-              name="name"
-              maxLength={60}
-              placeholder="Acme"
-              value={name}
-              disabled={submitting}
-              onChange={(e) => setName(e.target.value)}
-              className="h-12 rounded-md border border-border px-3 text-base text-heading outline-none placeholder:text-muted focus:border-primary"
-            />
-          </label>
-          <label className="grid gap-1.5 text-sm text-heading">
-            X or LinkedIn handle
-            <input
-              name="handle"
-              maxLength={41}
-              placeholder="@acme"
-              autoCapitalize="none"
-              spellCheck={false}
-              value={handle}
-              disabled={submitting}
-              onChange={(e) => setHandle(e.target.value)}
-              className="h-12 rounded-md border border-border px-3 text-base text-heading outline-none placeholder:text-muted focus:border-primary"
-            />
-          </label>
-          <p className="text-xs text-muted sm:col-span-2">
-            Shown on your cards. We never look up social profiles.
-          </p>
-        </div>
-      </details>
+          <details className="group mt-5 max-w-[440px] text-left">
+            <summary className="flex cursor-pointer list-none items-center gap-1 text-sm text-muted hover:text-text [&::-webkit-details-marker]:hidden">
+              <ChevronRight
+                aria-hidden
+                size={16}
+                strokeWidth={1.75}
+                className="transition-transform duration-200 ease-olo group-open:rotate-90"
+              />
+              Add a name and handle (optional)
+            </summary>
+            <div className="mt-4 grid gap-4 sm:grid-cols-2">
+              <label className="grid gap-1.5 text-sm text-heading">
+                Startup name
+                <input
+                  name="name"
+                  maxLength={60}
+                  placeholder="Acme"
+                  value={name}
+                  disabled={submitting}
+                  onChange={(e) => setName(e.target.value)}
+                  className="h-12 rounded-md border border-border bg-surface px-3 text-base text-heading outline-none placeholder:text-muted focus:border-primary"
+                />
+              </label>
+              <label className="grid gap-1.5 text-sm text-heading">
+                X or LinkedIn handle
+                <input
+                  name="handle"
+                  maxLength={41}
+                  placeholder="@acme"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                  value={handle}
+                  disabled={submitting}
+                  onChange={(e) => setHandle(e.target.value)}
+                  className="h-12 rounded-md border border-border bg-surface px-3 text-base text-heading outline-none placeholder:text-muted focus:border-primary"
+                />
+              </label>
+              <p className="text-xs text-muted sm:col-span-2">
+                Shown on your cards. We never look up social profiles.
+              </p>
+            </div>
+          </details>
+        </>
+      )}
     </form>
   );
 }

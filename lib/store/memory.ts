@@ -14,6 +14,7 @@ export class MemoryStore implements Store {
   private readonly latest = new Map<string, Entry<string>>();
   private readonly locks = new Map<string, Entry<true>>();
   private readonly counters = new Map<string, Entry<number>>();
+  private readonly boards = new Map<string, Entry<Map<string, number>>>();
   readonly kind = 'memory' as const;
 
   constructor(private readonly now: () => number = Date.now) {}
@@ -76,5 +77,16 @@ export class MemoryStore implements Store {
 
   async getCounters(keys: readonly string[]) {
     return keys.map((key) => this.read(this.counters, key) ?? 0);
+  }
+
+  async setScore(board: string, member: string, score: number, ttlSeconds: number) {
+    const scores = this.read(this.boards, board) ?? new Map<string, number>();
+    scores.set(member, score);
+    this.write(this.boards, board, scores, ttlSeconds);
+  }
+
+  async rankScore(board: string, score: number) {
+    const scores = [...(this.read(this.boards, board)?.values() ?? [])];
+    return { below: scores.filter((s) => s < score).length, total: scores.length };
   }
 }
