@@ -64,6 +64,8 @@ Breaking changes come with an **Upgrade note**.
 
 ### Fixed
 
+- "Your year in words" no longer counts cookie-banner class names ("osano-cm-toggle" was railway.com's
+  word of the year) or other kebab-case markup; real hyphenated words like "end-to-end" still count.
 - "Your year in words" no longer counts copy-link and copy-page buttons, month and weekday names, or
   button verbs ("edit", "add", "fix").
 - "What you shipped" highlights: no anchor-link residue, no generic section headings ("What

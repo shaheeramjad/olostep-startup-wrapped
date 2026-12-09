@@ -73,13 +73,45 @@ november december mon tue tues wed thu thur thurs fri sat sun monday tuesday wed
 
 const WORD = /\p{L}[\p{L}\p{N}'’-]*[\p{L}\p{N}]/gu;
 
+/** Cookie-consent tools whose class names and labels leak into crawled markdown. */
+const CONSENT_TOOL =
+  /^(?:osano|onetrust|optanon|ot|cookiebot|cookieyes|cky|cmplz|didomi|iubenda|truste|usercentrics|termly|quantcast|qc|klaro|axeptio|cookiescript|cc)(?:-|$)/;
+/** Short parts that real hyphenated words use ("end-to-end", "state-of-the-art", "built-in"). */
+const SHORT_PARTS: ReadonlySet<string> = new Set([
+  'a',
+  'an',
+  'as',
+  'at',
+  'by',
+  'in',
+  'is',
+  'it',
+  'of',
+  'on',
+  'or',
+  'to',
+  'up',
+]);
+
+/**
+ * A word that is really markup: a cookie tool's class name ("osano-cm-toggle") or another
+ * kebab-case identifier with three or more parts and a short code part ("cm", "nav", "x"):
+ * "osano-cm-toggle", "btn-lg-primary". Real hyphenated words keep their short parts to
+ * prepositions, so "end-to-end" and "state-of-the-art" stay.
+ */
+export function looksLikeMarkup(word: string): boolean {
+  if (CONSENT_TOOL.test(word)) return true;
+  const parts = word.split('-');
+  return parts.length >= 3 && parts.some((part) => part.length <= 2 && !SHORT_PARTS.has(part));
+}
+
 /** Lowercased words, possessives and edge hyphens removed, stopwords and short words dropped. */
 export function tokenize(text: string, exclude: ReadonlySet<string> = new Set()): string[] {
   const tokens: string[] = [];
   for (const raw of text.toLowerCase().match(WORD) ?? []) {
     const word = raw.replace(/['’]s$/, '').replace(/['’]/g, '');
     if (word.length < 3 || word.length > 30) continue;
-    if (STOPWORDS.has(word) || exclude.has(word)) continue;
+    if (STOPWORDS.has(word) || exclude.has(word) || looksLikeMarkup(word)) continue;
     tokens.push(word);
   }
   return tokens;
@@ -92,7 +124,8 @@ export function bigrams(text: string, exclude: ReadonlySet<string> = new Set()):
     const words = (sentence.match(WORD) ?? []).map((w) => w.replace(/['’]s$/, '').replace(/['’]/g, ''));
     for (let i = 0; i + 1 < words.length; i++) {
       const [a, b] = [words[i] ?? '', words[i + 1] ?? ''];
-      const ok = (w: string) => w.length >= 3 && !/^\d/.test(w) && !STOPWORDS.has(w) && !exclude.has(w);
+      const ok = (w: string) =>
+        w.length >= 3 && !/^\d/.test(w) && !STOPWORDS.has(w) && !exclude.has(w) && !looksLikeMarkup(w);
       if (ok(a) && ok(b) && a !== b) phrases.push(`${a} ${b}`);
     }
   }

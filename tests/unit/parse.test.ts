@@ -16,6 +16,7 @@ import {
   removeBoilerplate,
   titleFromMarkdown,
   titleFromUrl,
+  looksLikeMarkup,
   tokenize,
 } from '../../lib/pipeline/parse/text';
 import { isOnDomain, isTranslatedPath, normalizeUrl, stripTracking } from '../../lib/pipeline/parse/urls';
@@ -230,6 +231,16 @@ describe('text', () => {
       'emails fast',
       'dedicated ips',
     ]);
+  });
+
+  test('cookie-banner class names and other markup are not words (railway.com, 2026-12-09)', () => {
+    for (const word of ['osano-cm-toggle', 'osano', 'onetrust-pc-btn', 'cky-consent', 'btn-lg-primary'])
+      expect(looksLikeMarkup(word)).toBe(true);
+    for (const word of ['end-to-end', 'state-of-the-art', 'built-in', 'real-time', 'deploy', 'cmplzish'])
+      expect(looksLikeMarkup(word)).toBe(false);
+    const banner = 'osano-cm-toggle switch osano-cm-toggle input. Deploy services, end-to-end.';
+    expect(tokenize(banner)).toEqual(['switch', 'input', 'deploy', 'services', 'end-to-end']);
+    expect(bigrams(banner)).toEqual(['deploy services']);
   });
 
   test('titles from URLs and markdown', () => {
