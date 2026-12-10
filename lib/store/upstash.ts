@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import type { Wrapped } from '../pipeline/types';
-import type { Store, WrappedRecord } from './types';
+import type { ShareClaim, Store, WrappedRecord } from './types';
 
 /**
  * Store on Upstash Redis (REST, so it works on serverless). Production uses this; ADR 0004.
@@ -16,6 +16,8 @@ export interface RedisLike {
   zadd(key: string, score: { score: number; member: string }): Promise<number | null>;
   zcount(key: string, min: number | string, max: number | string): Promise<number>;
   zcard(key: string): Promise<number>;
+  rpush(key: string, ...values: string[]): Promise<number>;
+  lrange<T = string>(key: string, start: number, end: number): Promise<T[]>;
 }
 
 /**
@@ -44,6 +46,22 @@ export function parseRecord(value: unknown): WrappedRecord | null {
   const parsed = recordSchema.safeParse(value);
   if (!parsed.success) return null;
   return { ...parsed.data, wrapped: parsed.data.wrapped as Wrapped | undefined } as WrappedRecord;
+}
+
+const claimSchema = z.object({
+  id: z.string(),
+  slug: z.string(),
+  domain: z.string(),
+  email: z.string(),
+  postUrl: z.string(),
+  createdAt: z.string(),
+  status: z.enum(['pending', 'granted', 'rejected']),
+  reviewedAt: z.string().optional(),
+});
+
+export function parseClaim(value: unknown): ShareClaim | null {
+  const parsed = claimSchema.safeParse(value);
+  return parsed.success ? parsed.data : null;
 }
 
 export class UpstashStore implements Store {
@@ -113,5 +131,30 @@ export class UpstashStore implements Store {
     if (keys.length === 0) return [];
     const values = await this.redis.mget<number | string>(...keys.map((k) => this.key('n', k)));
     return values.map((value) => Number(value ?? 0) || 0);
+  }
+
+  async putClaim(claim: ShareClaim, ttlSeconds: number) {
+    const set = await this.redis.set(this.key('claim', claim.id), claim, { nx: true, ex: ttlSeconds });
+    if (set === 'OK') {
+      // New claim: remember its place in the list. The list lives as long as the newest claim.
+      await this.redis.rpush(this.key('claims'), claim.id);
+      await this.redis.expire(this.key('claims'), ttlSeconds);
+    } else {
+      await this.redis.set(this.key('claim', claim.id), claim, { ex: ttlSeconds });
+    }
+  }
+
+  async getClaim(id: string) {
+    return parseClaim(await this.redis.get(this.key('claim', id)));
+  }
+
+  async listClaims() {
+    const ids = await this.redis.lrange<string>(this.key('claims'), 0, -1);
+    if (ids.length === 0) return [];
+    const values = await this.redis.mget(...ids.map((id) => this.key('claim', String(id))));
+    return values.flatMap((value) => {
+      const claim = parseClaim(value);
+      return claim ? [claim] : [];
+    });
   }
 }

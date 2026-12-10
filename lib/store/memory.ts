@@ -1,4 +1,4 @@
-import type { Store, WrappedRecord } from './types';
+import type { ShareClaim, Store, WrappedRecord } from './types';
 
 interface Entry<T> {
   value: T;
@@ -15,6 +15,7 @@ export class MemoryStore implements Store {
   private readonly locks = new Map<string, Entry<true>>();
   private readonly counters = new Map<string, Entry<number>>();
   private readonly boards = new Map<string, Entry<Map<string, number>>>();
+  private readonly claims = new Map<string, Entry<ShareClaim>>();
   readonly kind = 'memory' as const;
 
   constructor(private readonly now: () => number = Date.now) {}
@@ -88,5 +89,22 @@ export class MemoryStore implements Store {
   async rankScore(board: string, score: number) {
     const scores = [...(this.read(this.boards, board)?.values() ?? [])];
     return { below: scores.filter((s) => s < score).length, total: scores.length };
+  }
+
+  async putClaim(claim: ShareClaim, ttlSeconds: number) {
+    this.write(this.claims, claim.id, structuredClone(claim), ttlSeconds);
+  }
+
+  async getClaim(id: string) {
+    const claim = this.read(this.claims, id);
+    return claim ? structuredClone(claim) : null;
+  }
+
+  async listClaims() {
+    // Maps keep insertion order, and a re-put keeps its place: oldest first.
+    return [...this.claims.keys()].flatMap((id) => {
+      const claim = this.read(this.claims, id);
+      return claim ? [structuredClone(claim)] : [];
+    });
   }
 }

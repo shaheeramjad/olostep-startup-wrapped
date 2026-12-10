@@ -142,7 +142,7 @@ Every variable is in [`.env.example`](.env.example).
 | `LLM_MODEL`                                          |               | `claude-haiku-5-5` | Any Claude model                                                            |
 | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | on Vercel     |                    | Shared store for results, progress and limits                               |
 | `IP_HASH_SALT`                                       | in production | dev salt           | Salt for hashing client IPs (raw IPs are never stored)                      |
-| `ADMIN_SECRET`                                       |               |                    | Enables `GET /api/admin/usage` (credits per day); 16+ characters            |
+| `ADMIN_SECRET`                                       |               |                    | Enables `/api/admin/usage` and `/api/admin/claims`; 16+ characters          |
 | `NEXT_PUBLIC_SITE_URL`                               |               | Vercel URL         | Public URL for share links and images                                       |
 | `NEXT_PUBLIC_REPO_URL`                               |               | this repo          | Where "Read the code" points                                                |
 | `WRAPPED_DAILY_CAP`                                  |               | `100`              | New Wrapped per day (UTC). `0` turns the cap off                            |

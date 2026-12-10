@@ -21,6 +21,24 @@ export interface WrappedRecord {
 }
 
 /**
+ * A request for the share reward (lib/claims/reward.ts). The email is the claimer's Olostep account,
+ * kept only so the team can add the credits; it is never shown publicly or logged.
+ */
+export interface ShareClaim {
+  id: string;
+  /** The Wrapped that was shared. */
+  slug: string;
+  domain: string;
+  email: string;
+  /** Link to the post on X or LinkedIn. */
+  postUrl: string;
+  createdAt: string;
+  status: 'pending' | 'granted' | 'rejected';
+  /** When the status last changed from pending. */
+  reviewedAt?: string;
+}
+
+/**
  * Storage for records, the per-domain cache pointer and locks. Implementations: in-memory (local
  * development and tests) and Upstash Redis (production, ADR 0004).
  */
@@ -48,6 +66,11 @@ export interface Store {
   setScore(board: string, member: string, score: number, ttlSeconds: number): Promise<void>;
   /** How many members score strictly below `score`, and how many there are in all. */
   rankScore(board: string, score: number): Promise<{ below: number; total: number }>;
+  /** Saves a claim; a new id is also added to the list of claims, in the order received. */
+  putClaim(claim: ShareClaim, ttlSeconds: number): Promise<void>;
+  getClaim(id: string): Promise<ShareClaim | null>;
+  /** Every stored claim, oldest first. */
+  listClaims(): Promise<ShareClaim[]>;
   /** For /api/health: which implementation is running. */
   readonly kind: 'memory' | 'upstash';
 }

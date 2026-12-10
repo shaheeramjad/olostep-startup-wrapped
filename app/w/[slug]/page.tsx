@@ -10,10 +10,12 @@ import { RivalPanel } from '@/components/RivalPanel';
 import { buildReel, reelFileName } from '@/lib/reel/timeline';
 import { delay, Letters } from '@/components/cards/motion';
 import { ShareBar } from '@/components/ShareBar';
+import { ShareReward } from '@/components/ShareReward';
 import { Summary } from '@/components/Summary';
 import { Notice } from '@/components/ui/Notice';
 import { ui } from '@/components/ui/styles';
 import { compareShipped } from '@/lib/compare';
+import { REWARD, placesLeft } from '@/lib/claims/reward';
 import { siteUrl } from '@/lib/config/app';
 import { services } from '@/lib/jobs/container';
 import { isValidSlug } from '@/lib/jobs/service';
@@ -80,6 +82,7 @@ export default async function WrappedPage({ params, searchParams }: Props) {
   const text = shareText(wrapped);
   const comparison = await compareShipped(app.store, wrapped, app.limits.compareMinStartups, app.logger);
   const cards = wrappedCards(wrapped, comparison);
+  const rewardPlaces = await placesLeft(app);
   const missing = Object.values(wrapped.cards).filter((card) => card.status !== 'ok').length;
 
   const name = displayName(wrapped);
@@ -182,6 +185,13 @@ export default async function WrappedPage({ params, searchParams }: Props) {
                 fileBase={`${wrapped.site.domain}-wrapped-${wrapped.year}`}
               />
             </div>
+            <ShareReward
+              slug={slug}
+              credits={REWARD.credits}
+              placesLeft={rewardPlaces}
+              lastDay={REWARD.lastDay}
+              expireMonths={REWARD.creditsExpireMonths}
+            />
           </div>
           <div className="receipt-lift">
             <img

@@ -20,6 +20,11 @@ Breaking changes come with an **Upgrade note**.
 
 ### Added
 
+- Share reward: under "Share your receipt", people who post their Wrapped on X or LinkedIn and tag
+  Olostep can claim 1,000 free credits with their Olostep account email and the post link. First
+  100 claims, one per account, until 31 January 2027; the credits expire after 3 months. Claims are
+  reviewed and credited by hand through `/api/admin/claims`. At most 5 claims per network per day.
+
 - Things shipped per month: the pipeline now counts the shipped card by month (`byMonth`), shown
   as a small bar chart on the card, the summary and the reel. Older Wrapped without it skip the
   chart.

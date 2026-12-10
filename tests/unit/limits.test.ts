@@ -122,6 +122,16 @@ class FakeRedis implements RedisLike {
   async zcard(key: string) {
     return this.board(key).size;
   }
+  async rpush(key: string, ...values: string[]) {
+    const list = (this.data.get(key) as string[] | undefined) ?? [];
+    list.push(...values);
+    this.data.set(key, list);
+    return list.length;
+  }
+  async lrange<T>(key: string, start: number, end: number) {
+    const list = (this.data.get(key) as T[] | undefined) ?? [];
+    return list.slice(start, end === -1 ? undefined : end + 1);
+  }
 }
 
 const record: WrappedRecord = {
@@ -169,6 +179,34 @@ describe('UpstashStore', () => {
     expect(await store.rankScore('shipped:2026', 40)).toEqual({ below: 1, total: 2 });
     expect(await store.rankScore('shipped:2025', 40)).toEqual({ below: 0, total: 0 });
     expect(store.kind).toBe('upstash');
+  });
+
+  test('claims: saved once in the list, updated in place, corrupt ones skipped', async () => {
+    const redis = new FakeRedis();
+    const store = new UpstashStore(redis, 'test');
+    expect(await store.listClaims()).toEqual([]);
+    const claim = {
+      id: 'c1',
+      slug: 'acme-dev-abc234',
+      domain: 'acme.dev',
+      email: 'a@acme.dev',
+      postUrl: 'https://x.com/a/status/1',
+      createdAt: NOW.toISOString(),
+      status: 'pending' as const,
+    };
+    await store.putClaim(claim, 90);
+    await store.putClaim({ ...claim, status: 'granted', reviewedAt: NOW.toISOString() }, 90);
+    await store.putClaim({ ...claim, id: 'c2' }, 90);
+    redis.data.set('test:claim:c3', { id: 'c3' });
+    await redis.rpush('test:claims', 'c3');
+    expect(redis.ttl.get('test:claim:c1')).toBe(90);
+    expect(redis.ttl.get('test:claims')).toBe(90);
+    expect((await store.listClaims()).map((c) => [c.id, c.status])).toEqual([
+      ['c1', 'granted'],
+      ['c2', 'pending'],
+    ]);
+    expect(await store.getClaim('c2')).toEqual({ ...claim, id: 'c2' });
+    expect(await store.getClaim('c3')).toBeNull();
   });
 
   test('corrupt or foreign data reads as missing, not as a crash', () => {

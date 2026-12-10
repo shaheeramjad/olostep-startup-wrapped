@@ -69,6 +69,10 @@ shipped count (for "more than N% of startups we've wrapped", `lib/compare.ts`). 
   raw IPs are never logged.
 - `GET /api/health`: version, store type, demo mode, and whether keys are configured (never their values).
 - `GET /api/admin/usage`: per-day Wrapped started/completed/failed, credits and LLM cost (needs `ADMIN_SECRET`).
+- `POST /api/claims`: claims the share reward (1,000 credits, first 100 claims, until 31 January
+  2027, one per Olostep account; `lib/claims/reward.ts`). Claims are checked and credited by hand.
+- `GET /api/admin/claims[?status=pending]` lists claims; `POST /api/admin/claims {"id","status"}`
+  marks one `granted` or `rejected` (rejecting gives the place back). Needs `ADMIN_SECRET`.
 
 ## Testing
 
