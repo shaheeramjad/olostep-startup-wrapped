@@ -76,6 +76,9 @@ Breaking changes come with an **Upgrade note**.
 
 ### Fixed
 
+- "What you shipped" finds the changelog even when the site map leaves it out: links on the
+  homepage are also used to pick listing pages (zed.dev's map listed `/releases/stable` on one run
+  and not the next). Entries on a listing that isn't a section's landing page are now counted too.
 - `WRAPPED_CACHE_DAYS=0` (reuse off) no longer fails every new Wrapped: Redis refused the reuse
   pointer's 0-second expiry. The in-memory store now refuses it too, so tests catch it.
 - "What you shipped" counts changelog entries and blog posts only. Docs and product pages dated

@@ -95,3 +95,22 @@ export const TRANSLATED_PATH_GLOBS: readonly string[] = LOCALE_CODES.flatMap((co
   `/${code}/**`,
   `/${code}-*/**`,
 ]);
+
+/**
+ * Same-site links in a page's markdown (`[Releases](/releases/stable)`), as absolute URLs without
+ * query or hash. The site map can miss a section from one run to the next (zed.dev's /releases), and
+ * the homepage's own nav still links to it.
+ */
+export function siteLinks(markdown: string, baseUrl: string, domain: string): string[] {
+  const links = new Set<string>();
+  for (const [, href] of markdown.matchAll(/\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)/g)) {
+    try {
+      const url = new URL(href ?? '', baseUrl);
+      if (!/^https?:$/.test(url.protocol) || !isOnDomain(url.href, domain)) continue;
+      links.add(normalizeUrl(url.href));
+    } catch {
+      // Not a URL.
+    }
+  }
+  return [...links];
+}

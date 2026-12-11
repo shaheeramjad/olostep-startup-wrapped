@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { chooseHook, collectSources, toCard } from '../../lib/pipeline/assemble';
 import { err, ok } from '../../lib/result';
+import { siteLinks } from '../../lib/pipeline/parse/urls';
 import { pickListingPages } from '../../lib/pipeline/steps/listings';
 import {
   classifyUrl,
@@ -262,6 +263,28 @@ describe('listingEntries', () => {
         'https://acme.dev/docs',
       ]),
     ).toEqual(['https://acme.dev/blog', 'https://acme.dev/changelog']);
+  });
+
+  test('homepage links find a changelog the site map missed (zed.dev, 2026-12-11)', () => {
+    const homepage = [
+      '[Releases](/releases/stable) [Blog](https://zed.dev/blog?ref=nav)',
+      '[GitHub](https://github.com/zed-industries/zed) [Docs](<https://docs.zed.dev/> "Docs")',
+      '![logo](/logo.webp) [mail](mailto:hi@zed.dev) [Top](#top)',
+    ].join('\n');
+    const links = siteLinks(homepage, 'https://zed.dev', 'zed.dev');
+    expect(links).toEqual([
+      'https://zed.dev/releases/stable',
+      'https://zed.dev/blog',
+      'https://docs.zed.dev/',
+      'https://zed.dev/logo.webp',
+      'https://zed.dev/',
+    ]);
+    // The map had blog posts and a blog tag page, but no /releases.
+    const map = ['https://zed.dev/blog', 'https://zed.dev/blog/a', 'https://zed.dev/blog/tagged/releases'];
+    expect(pickListingPages([...map, ...links])).toEqual([
+      'https://zed.dev/blog',
+      'https://zed.dev/releases/stable',
+    ]);
   });
 });
 

@@ -5,6 +5,7 @@ import type { StartupSite } from '../validation/url';
 import { chooseHook, collectSources, toCard } from './assemble';
 import { UsageLedger, type Deps, type StepContext } from './context';
 import { STEP_NOTES, isFatalOlostepError, stepFailure, toStepFailure } from './failures';
+import { siteLinks } from './parse/urls';
 import { checkAiVisibility } from './steps/aiVisibility';
 import { crawlSite } from './steps/crawl';
 import { discoverSite } from './steps/discover';
@@ -157,15 +158,16 @@ export async function runWrapped(
   const crawlP = step('crawl', () => crawlSite(ctx));
   const aiP = step('aiVisibility', () => checkAiVisibility(ctx, profile));
   const mentionsP = step('mentions', () => findMentions(ctx, profile));
-  // Listing pages (changelog and blog indexes) are read as soon as discovery has the URLs.
+  // Listing pages (changelog and blog indexes) are read as soon as discovery has the URLs. The
+  // homepage's own links count too: the site map can leave out a whole section on some runs.
+  const homepageLinks = siteLinks(homepage.value.markdown, request.site.url, request.site.domain);
   const listingsP = discoverP
     .then((discovery) =>
-      discovery.ok
-        ? readListingPages(ctx, [
-            ...discovery.value.urls,
-            ...discovery.value.sitemapEntries.map((e) => e.loc),
-          ])
-        : [],
+      readListingPages(ctx, [
+        ...(discovery.ok ? discovery.value.urls : []),
+        ...(discovery.ok ? discovery.value.sitemapEntries.map((e) => e.loc) : []),
+        ...homepageLinks,
+      ]),
     )
     .catch((error: unknown) => {
       if (isFatalOlostepError(error)) stop(error.kind === 'auth' ? 'auth' : 'credits');
