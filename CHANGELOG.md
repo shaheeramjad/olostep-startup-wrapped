@@ -20,6 +20,13 @@ Breaking changes come with an **Upgrade note**.
 
 ### Added
 
+- Where wraps come from: each new Wrapped is counted by channel (`?ref=` or `utm_source` on the
+  link, else the referring site: x, linkedin, whatsapp, dm, email, community, other, direct) and by
+  first page (`receipt` = made after opening someone's shared Wrapped). Shown per day in
+  `/api/admin/usage` as `sources` and `entries`. "Share on X" and "Share on LinkedIn" links now carry
+  `?ref=x` and `?ref=linkedin`. Kept in sessionStorage until a Wrapped starts; no cookies.
+- Home page: "N startups wrapped so far" under the form, once at least `WRAPPED_COMPARE_MIN` (25)
+  startups have a Wrapped this year. Refreshed every 5 minutes.
 - Share reward: under "Share your receipt", people who post their Wrapped on X or LinkedIn and tag
   Olostep can claim 1,000 free credits with their Olostep account email and the post link. First
   100 claims, one per account, until 31 January 2027; the credits expire after 3 months. Claims are
@@ -69,6 +76,10 @@ Breaking changes come with an **Upgrade note**.
 
 ### Fixed
 
+- Wrapped made in January cover the year that just ended (2026), not the new one, so the share
+  reward period (until 31 January) gets full receipts. `lib/pipeline/year.ts`.
+- Home page on phones: no more sideways scrolling (the hero column could grow past the screen, and
+  the example receipt's stamp stuck out 16 px).
 - "Your year in words" no longer counts cookie-banner class names ("osano-cm-toggle" was railway.com's
   word of the year) or other kebab-case markup; real hyphenated words like "end-to-end" still count.
 - "Your year in words" no longer counts copy-link and copy-page buttons, month and weekday names, or

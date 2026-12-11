@@ -4,10 +4,16 @@ import { EndpointChip } from '@/components/ui/EndpointChip';
 import { Receipt } from '@/components/ui/Receipt';
 import { Stamp } from '@/components/ui/Stamp';
 import { ui } from '@/components/ui/styles';
+import { startupsWrapped } from '@/lib/compare';
 import { DEFAULT_LIMITS } from '@/lib/config/limits';
+import { services } from '@/lib/jobs/container';
+import { wrappedYear } from '@/lib/pipeline/year';
 import { listEngines } from '@/lib/ui/steps';
 
 const engines = listEngines(DEFAULT_LIMITS.aiEngines);
+
+/** The "N startups wrapped" count is read from the store at most every 5 minutes. */
+export const revalidate = 300;
 
 const CARDS: { title: string; body: string; endpoints: string[] }[] = [
   {
@@ -66,18 +72,25 @@ function ExampleReceipt() {
           <span className="text-heading">#1</span>
         </div>
       </Receipt>
-      <div className="absolute -top-6 -right-4">
+      <div className="absolute -top-6 right-1 sm:-right-4">
         <Stamp ring="Startup Wrapped" core="’26" size={104} />
       </div>
     </div>
   );
 }
 
-export default function Home() {
+export default async function Home() {
+  const app = services();
+  const wrappedCount = await startupsWrapped(
+    app.store,
+    wrappedYear(app.now()),
+    app.limits.compareMinStartups,
+    app.logger,
+  );
   return (
     <>
       <section
-        className={`${ui.container} grid items-center gap-14 pt-12 pb-20 sm:pt-20 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]`}
+        className={`${ui.container} grid grid-cols-[minmax(0,1fr)] items-center gap-14 pt-12 pb-20 sm:pt-20 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]`}
       >
         <div>
           <p className={`${ui.mono} text-primary-pressed`}>Startup Wrapped · 2026</p>
@@ -92,6 +105,15 @@ export default function Home() {
           <p className="mt-2 font-mono text-xs text-muted">
             Free · about 2 minutes · no sign-up · uses AI and can make mistakes
           </p>
+          {wrappedCount !== null && (
+            <p className="mt-5 flex items-center gap-2 text-sm text-text">
+              <span aria-hidden className="inline-block size-2 rounded-full bg-primary" />
+              <span>
+                <strong className="font-medium text-heading">{wrappedCount.toLocaleString('en-US')}</strong>{' '}
+                startups wrapped so far
+              </span>
+            </p>
+          )}
         </div>
         <ExampleReceipt />
       </section>

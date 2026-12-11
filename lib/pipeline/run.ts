@@ -24,6 +24,7 @@ import type {
   StepTiming,
   Wrapped,
 } from './types';
+import { wrappedYear } from './year';
 
 export interface WrappedRequest {
   site: StartupSite;
@@ -31,7 +32,7 @@ export interface WrappedRequest {
   name?: string;
   /** X/LinkedIn handle: shown on the card only, never fetched. */
   handle?: string;
-  /** Defaults to the current UTC year. */
+  /** Defaults to wrappedYear(now): the current UTC year, or last year in January. */
   year?: number;
   id?: string;
 }
@@ -71,7 +72,7 @@ export async function runWrapped(
   const startedAt = deps.now();
   // Durations use one monotonic clock; deps.now() is for dates and can be pinned (demo, tests).
   const started = performance.now();
-  const year = request.year ?? startedAt.getUTCFullYear();
+  const year = request.year ?? wrappedYear(startedAt);
   const logger = deps.logger.child({ jobId: id, domain: request.site.domain });
   const ledger = new UsageLedger();
   const run = new AbortController();

@@ -241,6 +241,8 @@ describe('daily usage and cap', () => {
       credits: 99,
       llmCostUsd: 0.0012,
       capUsed: 0,
+      sources: {},
+      entries: {},
     });
     expect(yesterday?.day).toBe('2026-12-01');
     expect(utcDay(new Date('2026-12-02T23:59:59-05:00'))).toBe('2026-12-03');
@@ -312,6 +314,21 @@ describe('limits in startWrapped', () => {
     expect(await store.acquireLock('run:b.dev', 10)).toBe(true);
     const [today] = await readUsage(store, NOW, 1);
     expect(today).toMatchObject({ started: 1, capUsed: 1 });
+  });
+
+  test('a new Wrapped is counted by where it came from; reused ones are not', async () => {
+    const { svc, store } = build({ perIpPerHour: 0 });
+    await startWrapped(svc, { url: 'a.dev', origin: { source: 'linkedin', entry: 'receipt' } });
+    await startWrapped(svc, { url: 'b.dev', origin: { source: 'made-up', entry: 'nope' } });
+    await startWrapped(svc, { url: 'c.dev' });
+    // Joins the running a.dev: not a new Wrapped, so not counted again.
+    await startWrapped(svc, { url: 'a.dev', origin: { source: 'x', entry: 'home' } });
+    const [today] = await readUsage(store, NOW, 1);
+    expect(today).toMatchObject({
+      started: 3,
+      sources: { linkedin: 1, direct: 2 },
+      entries: { receipt: 1, home: 2 },
+    });
   });
 });
 

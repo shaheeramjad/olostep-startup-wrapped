@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import { SiteFooter } from '@/components/SiteFooter';
 import { SiteHeader } from '@/components/SiteHeader';
+import { SourceTracker } from '@/components/SourceTracker';
 import { siteUrl } from '@/lib/config/app';
 import { themeCss } from '@/lib/theme/css';
 import { color } from '@/lib/theme/tokens';
@@ -35,6 +36,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           {children}
         </main>
         <SiteFooter />
+        <SourceTracker />
       </body>
     </html>
   );

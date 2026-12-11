@@ -1,5 +1,6 @@
 import type { Wrapped } from '../pipeline/types';
 import type { Store } from '../store/types';
+import { ENTRIES, SOURCES, type Origin } from './source';
 
 /**
  * Per-day totals for the admin endpoint and the daily cap: Wrapped started, completed and failed,
@@ -31,8 +32,18 @@ export async function releaseDailySlot(store: Store, now: Date): Promise<void> {
   await store.increment(capKey(utcDay(now)), -1, CAP_KEEP_SECONDS);
 }
 
-export async function recordStarted(store: Store, now: Date): Promise<void> {
-  await store.increment(key(utcDay(now), 'started'), 1, KEEP_SECONDS);
+/** Counts a new Wrapped, and where it came from when known (lib/usage/source.ts). */
+export async function recordStarted(store: Store, now: Date, origin?: Origin): Promise<void> {
+  const day = utcDay(now);
+  await Promise.all([
+    store.increment(key(day, 'started'), 1, KEEP_SECONDS),
+    ...(origin
+      ? [
+          store.increment(key(day, `src:${origin.source}`), 1, KEEP_SECONDS),
+          store.increment(key(day, `entry:${origin.entry}`), 1, KEEP_SECONDS),
+        ]
+      : []),
+  ]);
 }
 
 export async function recordFinished(
@@ -58,20 +69,45 @@ export interface DayUsage {
   llmCostUsd: number;
   /** New Wrapped counted against the daily cap. */
   capUsed: number;
+  /** New Wrapped by channel (only channels with at least one). */
+  sources: Partial<Record<(typeof SOURCES)[number], number>>;
+  /** New Wrapped by first page: `receipt` = made after opening someone else's shared Wrapped. */
+  entries: Partial<Record<(typeof ENTRIES)[number], number>>;
 }
 
 export async function readUsage(store: Store, now: Date, days: number): Promise<DayUsage[]> {
   const list = Array.from({ length: days }, (_, i) => utcDay(new Date(now.getTime() - i * 86_400_000)));
-  const names = ['started', 'completed', 'failed', 'credits', 'llm_microusd'];
+  const names = [
+    'started',
+    'completed',
+    'failed',
+    'credits',
+    'llm_microusd',
+    ...SOURCES.map((s) => `src:${s}`),
+    ...ENTRIES.map((e) => `entry:${e}`),
+  ];
+  const per = names.length + 1;
   const values = await store.getCounters(
     list.flatMap((day) => [...names.map((n) => key(day, n)), capKey(day)]),
   );
+  const nonZero = <K extends string>(keys: readonly K[], counts: number[]) =>
+    Object.fromEntries(keys.flatMap((k, i) => ((counts[i] ?? 0) > 0 ? [[k, counts[i]]] : []))) as Partial<
+      Record<K, number>
+    >;
   return list.map((day, i) => {
-    const [started = 0, completed = 0, failed = 0, credits = 0, micro = 0, capUsed = 0] = values.slice(
-      i * 6,
-      i * 6 + 6,
-    );
-    return { day, started, completed, failed, credits, llmCostUsd: micro / 1_000_000, capUsed };
+    const row = values.slice(i * per, i * per + per);
+    const [started = 0, completed = 0, failed = 0, credits = 0, micro = 0] = row;
+    return {
+      day,
+      started,
+      completed,
+      failed,
+      credits,
+      llmCostUsd: micro / 1_000_000,
+      capUsed: row[per - 1] ?? 0,
+      sources: nonZero(SOURCES, row.slice(5, 5 + SOURCES.length)),
+      entries: nonZero(ENTRIES, row.slice(5 + SOURCES.length, 5 + SOURCES.length + ENTRIES.length)),
+    };
   });
 }
 

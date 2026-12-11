@@ -5,6 +5,7 @@ import type { RateLimiter } from '../limits/rateLimit';
 import { recordShipped } from '../compare';
 import type { Logger } from '../log/logger';
 import { recordFinished, recordStarted, reserveDailySlot, usageOf } from '../usage/daily';
+import { parseSource } from '../usage/source';
 import { err, ok, type Result } from '../result';
 import type { RunError, WrappedRequest } from '../pipeline/run';
 import type { ProgressEvent, Wrapped } from '../pipeline/types';
@@ -88,6 +89,8 @@ export const startRequestSchema = z.object({
     .max(41)
     .regex(/^@?[A-Za-z0-9_.-]{1,40}$|^$/, 'Use letters, numbers, dots, dashes or underscores.')
     .optional(),
+  /** Where the visit came from (lib/usage/source.ts); checked by parseSource, never rejected. */
+  origin: z.unknown().optional(),
 });
 
 export const randomSlugId = () =>
@@ -205,7 +208,7 @@ export async function startWrapped(
   };
   await services.store.putRecord(record, days(services.limits.retentionDays));
   await services.store.setLatestSlug(domain, record.slug, days(services.limits.cacheDays));
-  await recordStarted(services.store, services.now());
+  await recordStarted(services.store, services.now(), parseSource(input.data.origin));
   services.schedule(() =>
     executeJob(services, record, { site: site.value, name: record.input.name, handle: record.input.handle }),
   );

@@ -258,9 +258,11 @@ describe('share text', () => {
       'Acme’s 2026, wrapped: about 42 things shipped in 2026. Made with Olostep.',
     );
     const links = shareLinks('https://w.dev/w/acme', 'Hi & bye');
-    expect(links.x).toBe('https://x.com/intent/post?text=Hi%20%26%20bye&url=https%3A%2F%2Fw.dev%2Fw%2Facme');
+    expect(links.x).toBe(
+      'https://x.com/intent/post?text=Hi%20%26%20bye&url=https%3A%2F%2Fw.dev%2Fw%2Facme%3Fref%3Dx',
+    );
     expect(links.linkedin).toBe(
-      'https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fw.dev%2Fw%2Facme',
+      'https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fw.dev%2Fw%2Facme%3Fref%3Dlinkedin',
     );
     expect(imageAlt(wrapped)).toContain('Roast: Acme said emails a lot.');
     expect(madeAgo('2026-12-02T09:00:00Z', NOW)).toBe('today');

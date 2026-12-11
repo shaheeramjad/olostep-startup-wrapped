@@ -4,6 +4,7 @@ import { ArrowRight, ChevronRight, CircleAlert, Hourglass, LoaderCircle } from '
 import { useRouter } from 'next/navigation';
 import { useId, useRef, useState, type FormEvent } from 'react';
 import { LINKS } from '@/lib/config/app';
+import { readOrigin } from './SourceTracker';
 import { ui } from './ui/styles';
 
 const EXAMPLES = ['resend.com', 'cal.com', 'plausible.io'];
@@ -80,7 +81,12 @@ export function StartForm({ variant = 'own' }: { variant?: 'own' | 'rival' }) {
       const response = await fetch('/api/wrapped', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ url: url.trim(), name: name || undefined, handle: handle || undefined }),
+        body: JSON.stringify({
+          url: url.trim(),
+          name: name || undefined,
+          handle: handle || undefined,
+          origin: readOrigin(),
+        }),
       });
       const body = (await response.json().catch(() => ({}))) as {
         slug?: string;

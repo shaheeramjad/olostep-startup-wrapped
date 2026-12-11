@@ -1,4 +1,5 @@
 import type { Hook, Wrapped } from '../pipeline/types';
+import { withRef } from '../usage/source';
 
 /** Words people see when sharing, and the alt text of the share images. Pure. */
 
@@ -28,11 +29,12 @@ export function shareText(wrapped: Wrapped): string {
   return `${displayName(wrapped)}’s ${wrapped.year}, wrapped: ${hookValue(wrapped.hook)} ${wrapped.hook.label}. Made with Olostep.`;
 }
 
+/** Each link carries its own `?ref=`, so wraps made from shared posts are counted per platform. */
 export function shareLinks(pageUrl: string, text: string): { x: string; linkedin: string } {
-  const url = encodeURIComponent(pageUrl);
+  const on = (ref: 'x' | 'linkedin') => encodeURIComponent(withRef(pageUrl, ref));
   return {
-    x: `https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${url}`,
-    linkedin: `https://www.linkedin.com/sharing/share-offsite/?url=${url}`,
+    x: `https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${on('x')}`,
+    linkedin: `https://www.linkedin.com/sharing/share-offsite/?url=${on('linkedin')}`,
   };
 }
 

@@ -144,7 +144,7 @@ describe('fallbackRoast', () => {
       'Acme shipped about 44 things in 2026 and still found time to tweak the homepage.',
     );
     const noShip = { ...input, shipped: { status: 'unavailable', note: '' } as const };
-    expect(fallbackRoast(noShip).roast).toBe('Acme’s website said “emails” 459 times this year. We get it.');
+    expect(fallbackRoast(noShip).roast).toBe('Acme’s website said “emails” 459 times in 2026. We get it.');
     expect(fallbackRoast({ ...noShip, words: { status: 'unavailable', note: '' } }).roast).toBe(
       'Acme spent 2026 building quietly. The website is still catching up.',
     );

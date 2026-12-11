@@ -101,13 +101,13 @@ export function fallbackRoast(input: RoastInput): RoastData {
     const about = shipped.data.estimated ? 'about ' : '';
     roast = `${name} shipped ${about}${shipped.data.total} things in ${year} and still found time to tweak the homepage.`;
   } else if (words.status === 'ok' && words.data.topWords[0]) {
-    roast = `${name}’s website said “${words.data.topWords[0].term}” ${words.data.topWords[0].count} times this year. We get it.`;
+    roast = `${name}’s website said “${words.data.topWords[0].term}” ${words.data.topWords[0].count} times in ${year}. We get it.`;
   } else {
     roast = `${name} spent ${year} building quietly. The website is still catching up.`;
   }
   return {
     roast,
-    prediction: `In 2027, ${name} ships so fast the changelog needs its own changelog.`,
+    prediction: `In ${year + 1}, ${name} ships so fast the changelog needs its own changelog.`,
     origin: 'fallback',
   };
 }

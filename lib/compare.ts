@@ -62,3 +62,24 @@ export async function compareShipped(
 /** "More than 82% of the 140 startups we’ve wrapped" — the line under the shipped count. */
 export const comparisonText = (c: Comparison, year: number) =>
   `More than ${c.percent}% of the ${c.others.toLocaleString('en-US')} startups we’ve wrapped for ${year}`;
+
+/**
+ * How many startups we've wrapped for `year` (one per domain), for the home page; null below `min`,
+ * so a small number is never shown as social proof. Never fails the page: a store error means null.
+ */
+export async function startupsWrapped(
+  store: Store,
+  year: number,
+  min: number,
+  logger?: Logger,
+): Promise<number | null> {
+  try {
+    const { total } = await store.rankScore(board(year), 0);
+    return total >= min ? total : null;
+  } catch (error) {
+    logger?.warn('startup count unavailable', {
+      error: error instanceof Error ? error.message : String(error),
+    });
+    return null;
+  }
+}
