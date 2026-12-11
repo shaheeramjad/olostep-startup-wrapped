@@ -207,7 +207,11 @@ export async function startWrapped(
     },
   };
   await services.store.putRecord(record, days(services.limits.retentionDays));
-  await services.store.setLatestSlug(domain, record.slug, days(services.limits.cacheDays));
+  // WRAPPED_CACHE_DAYS=0 turns reuse off: no pointer at all (Redis refuses an expiry of 0 seconds,
+  // which failed every new Wrapped on 2026-12-11).
+  if (services.limits.cacheDays > 0) {
+    await services.store.setLatestSlug(domain, record.slug, days(services.limits.cacheDays));
+  }
   await recordStarted(services.store, services.now(), parseSource(input.data.origin));
   services.schedule(() =>
     executeJob(services, record, { site: site.value, name: record.input.name, handle: record.input.handle }),

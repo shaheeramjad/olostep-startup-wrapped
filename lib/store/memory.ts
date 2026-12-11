@@ -31,6 +31,8 @@ export class MemoryStore implements Store {
   }
 
   private write<T>(map: Map<string, Entry<T>>, key: string, value: T, ttlSeconds: number): void {
+    // Like Redis, which refuses `SET ... EX 0`: tests must not pass with an expiry production rejects.
+    if (!(ttlSeconds > 0)) throw new Error(`invalid expire time ${ttlSeconds}`);
     map.set(key, { value, expiresAt: this.now() + ttlSeconds * 1000 });
   }
 

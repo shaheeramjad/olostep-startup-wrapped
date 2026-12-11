@@ -76,6 +76,8 @@ Breaking changes come with an **Upgrade note**.
 
 ### Fixed
 
+- `WRAPPED_CACHE_DAYS=0` (reuse off) no longer fails every new Wrapped: Redis refused the reuse
+  pointer's 0-second expiry. The in-memory store now refuses it too, so tests catch it.
 - "What you shipped" counts changelog entries and blog posts only. Docs and product pages dated
   this year were usually just updated, and gave neon.com 925 "shipped" docs pages.
 - Changelog and blog listing pages are read in full (up to 300,000 characters,

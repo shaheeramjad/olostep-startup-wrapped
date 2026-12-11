@@ -316,6 +316,13 @@ describe('limits in startWrapped', () => {
     expect(today).toMatchObject({ started: 1, capUsed: 1 });
   });
 
+  test('WRAPPED_CACHE_DAYS=0: a new Wrapped starts and no reuse pointer is written', async () => {
+    const { svc, store } = build({ cacheDays: 0, perIpPerHour: 0 });
+    const first = await startWrapped(svc, { url: 'a.dev' });
+    expect(first.ok).toBe(true);
+    expect(await store.getLatestSlug('a.dev')).toBeNull();
+  });
+
   test('a new Wrapped is counted by where it came from; reused ones are not', async () => {
     const { svc, store } = build({ perIpPerHour: 0 });
     await startWrapped(svc, { url: 'a.dev', origin: { source: 'linkedin', entry: 'receipt' } });
