@@ -110,6 +110,35 @@ describe('countShipped', () => {
     expect(data).toMatchObject({ total: 2, byKind: { blog: 2, changelog: 0, docs: 0, product: 0 } });
   });
 
+  test('a listing read at a non-landing URL counts its entries (zed.dev/releases/stable)', () => {
+    const url = 'https://acme.dev/releases/stable';
+    const markdown = [
+      '1.32.0',
+      '',
+      'Dec 09, 2026',
+      '',
+      'Notes',
+      '',
+      '1.31.0',
+      '',
+      'Dec 02, 2026',
+      '',
+      'Notes',
+    ].join('\n');
+    const input = {
+      ...base,
+      today: '2026-12-10',
+      urls: [url],
+      pages: [{ url, markdown, title: 'Releases' }],
+    };
+    expect(countShipped(input)?.byKind.changelog).toBe(1);
+    expect(countShipped({ ...input, listingUrls: [url] })).toMatchObject({
+      total: 2,
+      listingEntries: 2,
+      byKind: { changelog: 2 },
+    });
+  });
+
   test('translated pages are skipped (no double counting)', () => {
     const data = countShipped({
       ...base,

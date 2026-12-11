@@ -180,6 +180,7 @@ export async function runWrapped(
         urls: discovery.ok ? discovery.value.urls : [],
         sitemapEntries: discovery.ok ? discovery.value.sitemapEntries : [],
         pages: [...listings, ...(crawl.ok ? crawl.value.pages : [])],
+        listingUrls: listings.map((page) => page.url),
       });
       return data ? ok(data) : err(stepFailure('shipped', 'no dated pages found'));
     }),

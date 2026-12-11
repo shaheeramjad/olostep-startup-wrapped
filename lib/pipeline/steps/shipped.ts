@@ -200,6 +200,11 @@ export interface ShippedInput {
   urls: readonly string[];
   sitemapEntries: readonly SitemapEntry[];
   pages: readonly CrawledPage[];
+  /**
+   * Pages read as listings (lib/pipeline/steps/listings.ts). Usually a section's landing page, but
+   * not always: zed.dev lists its releases at /releases/stable, which looks like a single post.
+   */
+  listingUrls?: readonly string[];
 }
 
 const HIGHLIGHT_ORDER: PageKind[] = ['changelog', 'product', 'blog', 'docs'];
@@ -234,6 +239,7 @@ export function countShipped(input: ShippedInput): ShippedData | null {
     ),
   );
 
+  const listingUrls = new Set((input.listingUrls ?? []).map(normalizeUrl));
   const counted: DatedPage[] = [];
   let datedAnyYear = 0;
   const listings: Record<'changelog' | 'blog', DatedPage[]> = { changelog: [], blog: [] };
@@ -246,7 +252,7 @@ export function countShipped(input: ShippedInput): ShippedData | null {
     if (!classified || !SHIPPED_KINDS.has(classified.kind)) continue;
     const page = pages.get(url);
 
-    if (classified.isIndex) {
+    if (classified.isIndex || listingUrls.has(url)) {
       if (page && (classified.kind === 'changelog' || classified.kind === 'blog')) {
         for (const entry of listingEntries(page.markdown, year, today, page.url)) {
           listings[classified.kind].push({
