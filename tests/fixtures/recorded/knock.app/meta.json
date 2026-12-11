@@ -1,0 +1,24 @@
+{
+  "url": "https://knock.app",
+  "recordedAt": "2026-12-11T10:08:40.696Z",
+  "limits": {
+    "maxPages": 50,
+    "crawlTimeoutSeconds": 90,
+    "maxSitemaps": 3,
+    "searchQueries": 2,
+    "searchResults": 10,
+    "aiQuestionsPerEngine": 3,
+    "aiEngines": [
+      "chatgpt"
+    ],
+    "aiTimeoutSeconds": 120,
+    "maxCharsPerPage": 20000,
+    "deadlineSeconds": 240,
+    "minHomepageChars": 200,
+    "dailyNewWrapped": 100,
+    "perIpPerHour": 3,
+    "cacheDays": 7,
+    "retentionDays": 90,
+    "compareMinStartups": 25
+  }
+}

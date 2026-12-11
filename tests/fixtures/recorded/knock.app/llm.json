@@ -1,0 +1,106 @@
+[
+  {
+    "task": "profile",
+    "ok": true,
+    "output": {
+      "isStartupSite": true,
+      "name": "Knock",
+      "category": "notification infrastructure api",
+      "audience": "developers",
+      "oneLiner": "Knock lets teams build and send lifecycle and transactional messages across email, in-app, push, SMS, and chat.",
+      "questions": [
+        "What are the best notification infrastructure APIs for developers?",
+        "Which tools help developers send multi-channel transactional messages easily?",
+        "What are good alternatives for building in-app and email notification workflows?"
+      ]
+    },
+    "usage": {
+      "inputTokens": 4130,
+      "outputTokens": 153
+    }
+  },
+  {
+    "task": "competitors",
+    "ok": true,
+    "output": {
+      "answers": [
+        {
+          "id": "0",
+          "brands": [
+            "Novu",
+            "Knock",
+            "Courier",
+            "OneSignal",
+            "SuprSend",
+            "Firebase Cloud Messaging (FCM)"
+          ]
+        },
+        {
+          "id": "1",
+          "brands": [
+            "Twilio",
+            "Infobip",
+            "Sinch",
+            "Bird",
+            "Courier",
+            "Novu",
+            "Resend",
+            "Postmark",
+            "OneSignal"
+          ]
+        },
+        {
+          "id": "2",
+          "brands": [
+            "Knock",
+            "Novu",
+            "Courier",
+            "SuprSend",
+            "OneSignal",
+            "MagicBell"
+          ]
+        }
+      ]
+    },
+    "usage": {
+      "inputTokens": 3256,
+      "outputTokens": 162
+    }
+  },
+  {
+    "task": "roast",
+    "ok": true,
+    "output": {
+      "candidates": [
+        {
+          "roast": "Knock shipped about 366 updates this year, and somehow even its changelog got more in-app messages than most inboxes.",
+          "prediction": "In 2027, Knock will keep shipping at full speed, and its notifications will finally arrive exactly when people want them."
+        },
+        {
+          "roast": "Knock said 'in-app' 489 times, which is the most honest sentence a notification company could ever write.",
+          "prediction": "In 2027, Knock will be the easiest answer AI assistants give when someone asks how to send a message to their users."
+        },
+        {
+          "roast": "Knock wrote 'install' 346 times, so at this point the only thing left to install is a little more time in the calendar.",
+          "prediction": "In 2027, Knock will keep sending messages across email, push, SMS and chat, and the 'send' button will get a well-deserved party."
+        }
+      ]
+    },
+    "usage": {
+      "inputTokens": 1326,
+      "outputTokens": 275
+    }
+  },
+  {
+    "task": "moderation",
+    "ok": true,
+    "output": {
+      "safe": true,
+      "reason": "Playful teasing about the startup's own notifications and update pace; no sensitive topics or insults."
+    },
+    "usage": {
+      "inputTokens": 608,
+      "outputTokens": 45
+    }
+  }
+]

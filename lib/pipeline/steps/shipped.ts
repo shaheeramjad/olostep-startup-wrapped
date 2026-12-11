@@ -180,6 +180,11 @@ export function listingEntries(markdown: string, year: number, today: string, ba
     );
     const url = links.find(Boolean) ?? null;
 
+    // A bare date with nothing after it is a calendar cell, not an entry: knock.app's changelog opens
+    // with one date per day of the year (365 "releases", 2026-12-11).
+    const bareDate = !/[\p{L}\p{N}]/u.test(markdownToText(stripDates(line)));
+    if (bareDate && !title && !url && !segment.some(Boolean)) return;
+
     const key = `${date} ${title ?? url ?? i}`;
     if (seen.has(key)) return;
     seen.add(key);
@@ -198,6 +203,9 @@ export interface ShippedInput {
 }
 
 const HIGHLIGHT_ORDER: PageKind[] = ['changelog', 'product', 'blog', 'docs'];
+
+/** The kinds counted as shipped. Docs and product pages are still classified, so they are skipped. */
+const SHIPPED_KINDS = new Set<PageKind>(['changelog', 'blog']);
 
 export function countShipped(input: ShippedInput): ShippedData | null {
   const { year, today } = input;
@@ -232,7 +240,10 @@ export function countShipped(input: ShippedInput): ShippedData | null {
   for (const url of candidates) {
     if (isTranslatedPath(url)) continue;
     const classified = classifyUrl(url);
-    if (!classified) continue;
+    // Only changelog entries and blog posts are things shipped. A docs or product page dated this
+    // year was usually just *updated* (sitemap lastmod): counting them gave neon.com 925 "shipped"
+    // docs pages (2026-12-11).
+    if (!classified || !SHIPPED_KINDS.has(classified.kind)) continue;
     const page = pages.get(url);
 
     if (classified.isIndex) {

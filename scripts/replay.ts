@@ -15,7 +15,7 @@ import { loadEnv } from '../lib/config/env';
 import { limitsSchema } from '../lib/config/limits';
 import { createClaudeProvider } from '../lib/llm/claude';
 import type { LlmProvider } from '../lib/llm/types';
-import { silentLogger } from '../lib/log/logger';
+import { createLogger, silentLogger } from '../lib/log/logger';
 import { createOlostepClient } from '../lib/olostep/client';
 import { runWrapped } from '../lib/pipeline/run';
 import { parseStartupUrl } from '../lib/validation/url';
@@ -23,6 +23,8 @@ import { loadRecording, replayFetch, replayLlm } from '../lib/dev/replay';
 
 const domain = process.argv.slice(2).find((arg) => !arg.startsWith('--'));
 const liveRoast = process.argv.includes('--live-roast');
+/** --verbose prints the pipeline's log (debug level) to stderr, e.g. why roast candidates were rejected. */
+const verbose = process.argv.includes('--verbose');
 if (!domain) {
   console.error('Usage: npm run wrapped:replay -- <recorded domain>');
   process.exit(2);
@@ -51,7 +53,7 @@ const result = await runWrapped(
   {
     olostep: createOlostepClient({ apiKey: 'replay', fetch: replay.fetch, sleep: async () => undefined }),
     llm: liveRoast ? withLiveRoast(replayLlm(recording.llm)) : replayLlm(recording.llm),
-    logger: silentLogger,
+    logger: verbose ? createLogger({ app: 'replay' }, { level: 'debug' }) : silentLogger,
     now: () => recordedAt,
   },
   limitsSchema.parse(recording.meta.limits),

@@ -96,6 +96,20 @@ describe('countShipped', () => {
     expect(data).toMatchObject({ total: 1, byKind: { blog: 1, product: 0, docs: 0 } });
   });
 
+  test('docs and product pages are never shipped, even with this year in the URL or sitemap (neon.com)', () => {
+    const data = countShipped({
+      ...base,
+      urls: ['https://acme.dev/docs/2026-03-01-setup', 'https://acme.dev/blog/2026-03-02-launch'],
+      sitemapEntries: [
+        { loc: 'https://acme.dev/docs/a', lastmod: '2026-05-01' },
+        { loc: 'https://acme.dev/docs/b', lastmod: '2026-06-11' },
+        { loc: 'https://acme.dev/features/c', lastmod: '2026-07-21' },
+        { loc: 'https://acme.dev/blog/d', lastmod: '2026-08-02' },
+      ],
+    });
+    expect(data).toMatchObject({ total: 2, byKind: { blog: 2, changelog: 0, docs: 0, product: 0 } });
+  });
+
   test('translated pages are skipped (no double counting)', () => {
     const data = countShipped({
       ...base,
@@ -185,6 +199,27 @@ describe('listingEntries', () => {
     };
     expect(countShipped({ ...base, pages: [fewer, more] })?.total).toBe(2);
     expect(countShipped({ ...base, pages: [more, fewer] })?.total).toBe(2);
+  });
+
+  test('listingEntries skips a calendar of bare dates, not real entries (knock.app)', () => {
+    const calendar = ['Jan 1, 2026', '', 'Jan 2, 2026', '', 'Jan 3, 2026', '', 'Jan 4, 2026'].join('\n');
+    const md = `${calendar}\n\n## Workflows v2\nMar 3, 2026\nNew builder for workflows.\n- Apr 2, 2026 ## Inbound`;
+    const entries = listingEntries(md, 2026, '2026-12-01', 'https://acme.dev/changelog');
+    expect(entries.map((e) => e.date)).toEqual(['2026-01-04', '2026-03-03', '2026-04-02']);
+  });
+
+  test('pickListingPages picks the section with the most pages, and its landing page (fly.io, zed.dev)', () => {
+    const posts = (base: string, n: number) => Array.from({ length: n }, (_, i) => `${base}/post-${i}`);
+    expect(
+      pickListingPages([
+        'https://acme.dev/news',
+        ...posts('https://acme.dev/news', 1),
+        'https://acme.dev/blog',
+        ...posts('https://acme.dev/blog', 5),
+        // No /releases landing page: its shortest page is the listing.
+        'https://acme.dev/releases/stable',
+      ]),
+    ).toEqual(['https://acme.dev/blog', 'https://acme.dev/releases/stable']);
   });
 
   test('pickListingPages takes the shortest English index of each kind', () => {

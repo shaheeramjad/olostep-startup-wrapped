@@ -45,6 +45,12 @@ export const limitsSchema = z.object({
   aiTimeoutSeconds: int(30, 200, 120),
   /** Characters kept per crawled page (house default 20,000). */
   maxCharsPerPage: int(1_000, DEFAULT_MAX_CHARACTERS, DEFAULT_MAX_CHARACTERS),
+  /**
+   * Characters kept from a changelog or blog listing page. Listings are only scanned for dates, and
+   * long release notes push most of a year past 20,000: raycast.com/changelog is 65k and
+   * zed.dev/releases/stable 78k characters (2026-12-11). Same 1 credit at any length.
+   */
+  maxCharsPerListing: int(1_000, 500_000, 300_000),
   /** The whole Wrapped finishes within this, with whatever cards are ready. */
   deadlineSeconds: int(60, 290, 240),
   /** Below this much homepage text we stop early instead of spending credits. */
@@ -74,6 +80,7 @@ const ENV_NAMES: Record<keyof Limits, string> = {
   aiEngines: 'WRAPPED_AI_ENGINES',
   aiTimeoutSeconds: 'WRAPPED_AI_TIMEOUT_SECONDS',
   maxCharsPerPage: 'WRAPPED_MAX_CHARS_PER_PAGE',
+  maxCharsPerListing: 'WRAPPED_MAX_CHARS_PER_LISTING',
   deadlineSeconds: 'WRAPPED_DEADLINE_SECONDS',
   minHomepageChars: 'WRAPPED_MIN_HOMEPAGE_CHARS',
   dailyNewWrapped: 'WRAPPED_DAILY_CAP',

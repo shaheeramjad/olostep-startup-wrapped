@@ -76,6 +76,20 @@ Breaking changes come with an **Upgrade note**.
 
 ### Fixed
 
+- "What you shipped" counts changelog entries and blog posts only. Docs and product pages dated
+  this year were usually just updated, and gave neon.com 925 "shipped" docs pages.
+- Changelog and blog listing pages are read in full (up to 300,000 characters,
+  `WRAPPED_MAX_CHARS_PER_LISTING`), not cut at 20,000: long release notes hid most of the year
+  (raycast.com 4 → 11, cal.com changelog 6 → 44 in the recorded runs).
+- The listing read for each kind is the section with the most pages (fly.io's /blog with 221 posts,
+  not /news with 1), or its shortest page when it has no landing page (zed.dev/releases/stable).
+- A calendar of bare dates on a changelog page (knock.app: one per day) no longer counts as 365
+  entries.
+- Roasts: three rounds of candidates instead of two before the fact-only fallback, a prompt that
+  builds each joke on facts that belong together and never teases small numbers, and a review that
+  also rejects garbled lines. In replays of 9 recorded sites, the fallback went from 4 to 0.
+- `npm run wrapped:replay -- <domain> --verbose` prints the pipeline's log, including why roast
+  candidates were rejected.
 - Wrapped made in January cover the year that just ended (2026), not the new one, so the share
   reward period (until 31 January) gets full receipts. `lib/pipeline/year.ts`.
 - Home page on phones: no more sideways scrolling (the hero column could grow past the screen, and

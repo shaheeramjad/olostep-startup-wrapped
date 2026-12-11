@@ -18,7 +18,7 @@ export const revalidate = 300;
 const CARDS: { title: string; body: string; endpoints: string[] }[] = [
   {
     title: 'What you shipped',
-    body: 'Changelog entries, blog posts and docs pages dated this year, with your latest three.',
+    body: 'Changelog entries and blog posts dated this year, with your latest three.',
     endpoints: ['/v1/maps', '/v1/crawls'],
   },
   {

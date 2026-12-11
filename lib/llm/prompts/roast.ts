@@ -15,6 +15,12 @@ export const ROAST_SYSTEM = `You write the last card of a startup's "Wrapped 202
 
 Tone: a friend teasing at a launch party. Witty, warm, specific. The founder should laugh and want to share it.
 
+How to write a good one:
+- Build each roast on one fact, or two that obviously belong together. It must make literal sense to someone who reads only the facts.
+- Tease what the startup does a lot of (a word it repeats, how much it shipped, how often AI assistants name it). Never tease small numbers or what is missing (few posts, few AI mentions, a quiet changelog): that reads as mean.
+- Skip words that are clearly website furniture (navigation, buttons, testimonials such as "customer since").
+- Make the three candidates use different facts.
+
 Hard rules:
 - Use only the facts given. Do not invent numbers, features, customers or events. Every number you write must appear in the facts.
 - When a fact says approximate: true, say "about" before that number.

@@ -43,8 +43,6 @@ export function buildRoastFacts(input: RoastInput): Record<string, unknown> {
       approximate: shipped.data.estimated,
       ...(byKind.changelog > 0 ? { changelogEntries: byKind.changelog } : {}),
       ...(byKind.blog > 0 ? { blogPosts: byKind.blog } : {}),
-      ...(byKind.docs > 0 ? { docsPagesUpdated: byKind.docs } : {}),
-      ...(byKind.product > 0 ? { productPagesUpdated: byKind.product } : {}),
       latestTitles: shipped.data.highlights.map((h) => h.title),
     };
   }
@@ -117,7 +115,8 @@ export function otherCompanyNames(ai: Card<AiVisibilityData>): string[] {
   return ai.status === 'ok' ? ai.data.answers.flatMap((answer) => answer.brands) : [];
 }
 
-const MAX_ATTEMPTS = 2;
+/** Three rounds of candidates before the fact-only fallback (2 left 3 of 40 launch wraps on it). */
+const MAX_ATTEMPTS = 3;
 /** Passing candidates sent to moderation per attempt. */
 const MAX_REVIEWS = 2;
 
@@ -182,7 +181,8 @@ export async function writeRoast(
       }
       ctx.ledger.addLlm('moderation', review.value);
       if (review.value.data.safe) return ok({ ...candidate, origin: 'llm' });
-      ctx.logger.info('roast rejected by moderation', { attempt });
+      ctx.logger.info('roast rejected by moderation', { attempt, reason: review.value.data.reason });
+      ctx.logger.debug('rejected roast', { roast: candidate.roast });
       avoid = `a reviewer said: ${review.value.data.reason.slice(0, 120)}`;
     }
   }
