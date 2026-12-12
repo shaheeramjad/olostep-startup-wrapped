@@ -1,5 +1,6 @@
 import type { Wrapped } from '../pipeline/types';
 import type { Store } from '../store/types';
+import { SHARE_CHANNELS, type ShareChannel } from './share';
 import { ENTRIES, SOURCES, type Origin, type Source } from './source';
 
 /**
@@ -65,6 +66,24 @@ export async function recordView(
   return true;
 }
 
+/**
+ * Counts one share click by channel (X, LinkedIn, copy link, image download...). At most
+ * `perIpPerDay` per visitor (salted IP hash). Returns whether it was counted.
+ */
+export async function recordShare(
+  store: Store,
+  now: Date,
+  channel: ShareChannel,
+  visitor: { key: string; perIpPerDay: number },
+): Promise<boolean> {
+  const day = utcDay(now);
+  if (visitor.perIpPerDay <= 0) return false;
+  const seen = await store.increment(`shares:${day}:ip:${visitor.key}`, 1, CAP_KEEP_SECONDS);
+  if (seen > visitor.perIpPerDay) return false;
+  await store.increment(key(day, `share:${channel}`), 1, KEEP_SECONDS);
+  return true;
+}
+
 export async function recordFinished(
   store: Store,
   now: Date,
@@ -94,6 +113,8 @@ export interface DayUsage {
   entries: Partial<Record<(typeof ENTRIES)[number], number>>;
   /** Visits that landed on a Wrapped page, by channel (opened, whether or not they made one). */
   views: Partial<Record<(typeof SOURCES)[number], number>>;
+  /** Share clicks on Wrapped pages, by button. */
+  shares: Partial<Record<ShareChannel, number>>;
 }
 
 export async function readUsage(store: Store, now: Date, days: number): Promise<DayUsage[]> {
@@ -107,6 +128,7 @@ export async function readUsage(store: Store, now: Date, days: number): Promise<
     ...SOURCES.map((s) => `src:${s}`),
     ...ENTRIES.map((e) => `entry:${e}`),
     ...SOURCES.map((s) => `view:${s}`),
+    ...SHARE_CHANNELS.map((c) => `share:${c}`),
   ];
   const per = names.length + 1;
   const values = await store.getCounters(
@@ -116,6 +138,8 @@ export async function readUsage(store: Store, now: Date, days: number): Promise<
     Object.fromEntries(keys.flatMap((k, i) => ((counts[i] ?? 0) > 0 ? [[k, counts[i]]] : []))) as Partial<
       Record<K, number>
     >;
+  const viewsAt = 5 + SOURCES.length + ENTRIES.length;
+  const sharesAt = viewsAt + SOURCES.length;
   return list.map((day, i) => {
     const row = values.slice(i * per, i * per + per);
     const [started = 0, completed = 0, failed = 0, credits = 0, micro = 0] = row;
@@ -129,10 +153,8 @@ export async function readUsage(store: Store, now: Date, days: number): Promise<
       capUsed: row[per - 1] ?? 0,
       sources: nonZero(SOURCES, row.slice(5, 5 + SOURCES.length)),
       entries: nonZero(ENTRIES, row.slice(5 + SOURCES.length, 5 + SOURCES.length + ENTRIES.length)),
-      views: nonZero(
-        SOURCES,
-        row.slice(5 + SOURCES.length + ENTRIES.length, 5 + 2 * SOURCES.length + ENTRIES.length),
-      ),
+      views: nonZero(SOURCES, row.slice(viewsAt, sharesAt)),
+      shares: nonZero(SHARE_CHANNELS, row.slice(sharesAt, sharesAt + SHARE_CHANNELS.length)),
     };
   });
 }

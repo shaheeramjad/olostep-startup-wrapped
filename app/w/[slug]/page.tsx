@@ -11,15 +11,16 @@ import { buildReel, reelFileName } from '@/lib/reel/timeline';
 import { delay, Letters } from '@/components/cards/motion';
 import { ShareBar } from '@/components/ShareBar';
 import { ShareReward } from '@/components/ShareReward';
+import { MakeYourOwnBar } from '@/components/MakeYourOwnBar';
 import { Summary } from '@/components/Summary';
 import { Notice } from '@/components/ui/Notice';
 import { ui } from '@/components/ui/styles';
-import { compareShipped } from '@/lib/compare';
+import { bragRank, compareShipped } from '@/lib/compare';
 import { REWARD, placesLeft } from '@/lib/claims/reward';
 import { siteUrl } from '@/lib/config/app';
 import { services } from '@/lib/jobs/container';
 import { isValidSlug } from '@/lib/jobs/service';
-import { displayName, imageAlt, madeAgo, shareLinks, shareText } from '@/lib/share/text';
+import { displayName, imageAlt, madeAgo, OLOSTEP_X, shareLinks, shareText } from '@/lib/share/text';
 import type { WrappedRecord } from '@/lib/store/types';
 import { progressSteps } from '@/lib/ui/steps';
 
@@ -52,7 +53,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     // Shared on purpose, but not for search engines: these are light-hearted pages about real companies.
     robots: { index: false, follow: true },
     openGraph: { title, description, images: [image], type: 'article', url: `/w/${slug}` },
-    twitter: { card: 'summary_large_image', title, description, images: [image] },
+    twitter: { card: 'summary_large_image', site: OLOSTEP_X, title, description, images: [image] },
   };
 }
 
@@ -79,8 +80,9 @@ export default async function WrappedPage({ params, searchParams }: Props) {
 
   const wrapped = record.wrapped;
   const pageUrl = `${siteUrl()}/w/${slug}`;
-  const text = shareText(wrapped);
   const comparison = await compareShipped(app.store, wrapped, app.limits.compareMinStartups, app.logger);
+  const rank = bragRank(comparison, app.limits.shareRankMinPercent);
+  const text = shareText(wrapped, rank);
   const cards = wrappedCards(wrapped, comparison);
   const rewardPlaces = await placesLeft(app);
   const missing = Object.values(wrapped.cards).filter((card) => card.status !== 'ok').length;
@@ -179,6 +181,7 @@ export default async function WrappedPage({ params, searchParams }: Props) {
               <ShareBar
                 pageUrl={pageUrl}
                 text={text}
+                linkedinCaption={shareText(wrapped, rank, 'linkedin')}
                 links={shareLinks(pageUrl, text)}
                 imageUrl={`/api/og/${slug}`}
                 storyUrl={`/api/og/${slug}?format=story`}
@@ -227,6 +230,7 @@ export default async function WrappedPage({ params, searchParams }: Props) {
       <div className={`${ui.container} mt-20 border-t border-rule pt-20`}>
         <BuildYourself />
       </div>
+      <MakeYourOwnBar />
     </div>
   );
 }

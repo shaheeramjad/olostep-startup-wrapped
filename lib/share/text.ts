@@ -1,3 +1,4 @@
+import type { Comparison } from '../compare';
 import type { Hook, Wrapped } from '../pipeline/types';
 import { withRef } from '../usage/source';
 
@@ -25,8 +26,32 @@ export function displayName(wrapped: Wrapped): string {
   return wrapped.profile.name || wrapped.site.domain;
 }
 
-export function shareText(wrapped: Wrapped): string {
-  return `${displayName(wrapped)}’s ${wrapped.year}, wrapped: ${hookValue(wrapped.hook)} ${wrapped.hook.label}. Made with Olostep.`;
+/** Olostep on X. Posts must tag it to qualify for the share reward (lib/claims/reward.ts). */
+export const OLOSTEP_X = '@olostep';
+
+/** "Shipped more than 95% of the 40 startups wrapped so far." */
+export function rankSentence(c: Comparison): string {
+  return `Shipped more than ${c.percent}% of the ${c.others.toLocaleString('en-US')} startups wrapped so far.`;
+}
+
+/**
+ * The words of a post. `rank` is only passed when it flatters (`bragRank` in lib/compare.ts). `x` tags Olostep's handle, which the reward needs. LinkedIn can't take
+ * prefilled text, so its caption is copied to the clipboard and the visitor adds the tag there
+ * (typing @Olostep and picking the company page is the only way LinkedIn makes a tag).
+ */
+export function shareText(
+  wrapped: Wrapped,
+  rank?: Comparison | null,
+  network: 'x' | 'linkedin' = 'x',
+): string {
+  const made = network === 'x' ? `Made with ${OLOSTEP_X}` : 'Made with Olostep.';
+  return [
+    `${displayName(wrapped)}’s ${wrapped.year}, wrapped: ${hookValue(wrapped.hook)} ${wrapped.hook.label}.`,
+    rank ? rankSentence(rank) : null,
+    made,
+  ]
+    .filter(Boolean)
+    .join(' ');
 }
 
 /** Each link carries its own `?ref=`, so wraps made from shared posts are counted per platform. */

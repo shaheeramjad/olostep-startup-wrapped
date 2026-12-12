@@ -73,6 +73,8 @@ shipped count (for "more than N% of startups we've wrapped", `lib/compare.ts`). 
   `views` counts visits that landed on a Wrapped page, by channel, whether or not they made one
   (`POST /api/views`, sent once per visit by `components/SourceTracker.tsx`; at most
   `WRAPPED_VIEWS_PER_IP_PER_DAY` per visitor, by salted IP hash). It shows whether a DM or post was opened.
+  `shares` counts share clicks by button (`POST /api/shares` from `components/ShareBar.tsx`; at most
+  `WRAPPED_SHARES_PER_IP_PER_DAY` per visitor), so the share rate is runs ÷ share clicks.
 - `POST /api/claims`: claims the share reward (1,000 credits, first 100 claims, until 31 January
   2027, one per Olostep account; `lib/claims/reward.ts`). Claims are checked and credited by hand.
 - `GET /api/admin/claims[?status=pending]` lists claims; `POST /api/admin/claims {"id","status"}`

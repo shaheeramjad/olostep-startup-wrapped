@@ -1,8 +1,9 @@
 'use client';
 
 import { CircleAlert, CircleCheck, Gift, LoaderCircle } from 'lucide-react';
-import { useId, useState, type FormEvent } from 'react';
+import { useEffect, useId, useState, type FormEvent } from 'react';
 import { LINKS } from '@/lib/config/app';
+import { SHARED_EVENT } from '@/lib/usage/share';
 import { ui } from './ui/styles';
 
 type Status =
@@ -40,6 +41,13 @@ export function ShareReward({
   const errorId = useId();
   const amount = credits.toLocaleString('en-US');
   const submitting = status.state === 'submitting';
+
+  // A share click opens the form, so the claim step is in view right after posting.
+  useEffect(() => {
+    const show = () => setOpen(true);
+    window.addEventListener(SHARED_EVENT, show);
+    return () => window.removeEventListener(SHARED_EVENT, show);
+  }, []);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -103,8 +111,9 @@ export function ShareReward({
         <div className="min-w-0">
           <p className="font-medium text-heading">Share it, get {amount} free Olostep credits</p>
           <p className="mt-1 text-sm text-text">
-            Post your receipt on X or LinkedIn and tag Olostep, then send us the link. For the first 100
-            claims, until {lastDay}. One per Olostep account; credits expire after {expireMonths} months.
+            Post your receipt on X (tag @olostep) or LinkedIn (tag Olostep), then send us the link. For the
+            first 100 claims, until {lastDay}. One per Olostep account; credits expire after {expireMonths}{' '}
+            months.
           </p>
           {!open && (
             <button type="button" onClick={() => setOpen(true)} className={`${ui.buttonSecondary} mt-4`}>

@@ -13,6 +13,7 @@ import {
   readUsage,
   recordFinished,
   recordStarted,
+  recordShare,
   recordView,
   releaseDailySlot,
   reserveDailySlot,
@@ -245,6 +246,7 @@ describe('daily usage and cap', () => {
       sources: {},
       entries: {},
       views: {},
+      shares: {},
     });
     expect(yesterday?.day).toBe('2026-12-01');
     expect(utcDay(new Date('2026-12-02T23:59:59-05:00'))).toBe('2026-12-03');
@@ -263,6 +265,17 @@ test('Wrapped page views are counted by channel, at most N per visitor a day', a
   expect(await recordView(store, NOW, 'x', { key: 'c3', perIpPerDay: 0 })).toBe(false);
   const [today] = await readUsage(store, NOW, 1);
   expect(today).toMatchObject({ views: { dm: 2, x: 1 }, started: 0 });
+});
+
+test('share clicks are counted by button, at most N per visitor a day', async () => {
+  const store = new MemoryStore(() => NOW.getTime());
+  const visitor = { key: 'a1', perIpPerDay: 2 };
+  expect(await recordShare(store, NOW, 'x', visitor)).toBe(true);
+  expect(await recordShare(store, NOW, 'linkedin', visitor)).toBe(true);
+  expect(await recordShare(store, NOW, 'x', visitor)).toBe(false);
+  expect(await recordShare(store, NOW, 'image', { key: 'b2', perIpPerDay: 0 })).toBe(false);
+  const [today] = await readUsage(store, NOW, 1);
+  expect(today).toMatchObject({ shares: { x: 1, linkedin: 1 }, views: {} });
 });
 
 describe('limits in startWrapped', () => {

@@ -59,6 +59,13 @@ export async function compareShipped(
   }
 }
 
+/**
+ * The rank worth posting, or null. Below `minPercent` ("more than 12% of startups") a rank reads as
+ * an anti-brag, so it stays on the page and off the share text and images.
+ */
+export const bragRank = (c: Comparison | null, minPercent: number): Comparison | null =>
+  c && c.percent >= minPercent ? c : null;
+
 /** "More than 82% of the 140 startups we’ve wrapped" — the line under the shipped count. */
 export const comparisonText = (c: Comparison, year: number) =>
   `More than ${c.percent}% of the ${c.others.toLocaleString('en-US')} startups we’ve wrapped for ${year}`;

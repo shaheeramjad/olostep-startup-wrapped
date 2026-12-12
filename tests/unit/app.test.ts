@@ -23,6 +23,8 @@ import {
   shareText,
   shortDomain,
 } from '../../lib/share/text';
+import { bragRank } from '../../lib/compare';
+import { parseShareChannel } from '../../lib/usage/share';
 import { MemoryRateLimiter } from '../../lib/limits/rateLimit';
 import { MemoryStore } from '../../lib/store/memory';
 import { themeCss } from '../../lib/theme/css';
@@ -255,8 +257,20 @@ describe('share text', () => {
   test('share links, text and alt text', () => {
     const wrapped = wrappedFixture();
     expect(shareText(wrapped)).toBe(
-      'Acme’s 2026, wrapped: about 42 things shipped in 2026. Made with Olostep.',
+      'Acme’s 2026, wrapped: about 42 things shipped in 2026. Made with @olostep',
     );
+    // A flattering rank goes in; LinkedIn's caption names Olostep, since a tag is made in LinkedIn.
+    const rank = { percent: 95, others: 40 };
+    expect(shareText(wrapped, rank)).toBe(
+      'Acme’s 2026, wrapped: about 42 things shipped in 2026. Shipped more than 95% of the 40 startups wrapped so far. Made with @olostep',
+    );
+    expect(shareText(wrapped, rank, 'linkedin')).toMatch(/so far\. Made with Olostep\.$/);
+    expect(bragRank(rank, 50)).toEqual(rank);
+    expect(bragRank({ percent: 45, others: 40 }, 50)).toBeNull();
+    expect(bragRank(null, 50)).toBeNull();
+    expect(parseShareChannel({ channel: 'linkedin' })).toBe('linkedin');
+    expect(parseShareChannel({ channel: 'usage:hack' })).toBeNull();
+    expect(parseShareChannel('x')).toBeNull();
     const links = shareLinks('https://w.dev/w/acme', 'Hi & bye');
     expect(links.x).toBe(
       'https://x.com/intent/post?text=Hi%20%26%20bye&url=https%3A%2F%2Fw.dev%2Fw%2Facme%3Fref%3Dx',

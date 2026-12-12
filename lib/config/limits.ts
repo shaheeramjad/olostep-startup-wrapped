@@ -68,6 +68,13 @@ export const limitsSchema = z.object({
    * have a count for the year, so a percentage of three is never presented as a ranking.
    */
   compareMinStartups: int(1, 100_000, 25),
+  /**
+   * The rank goes on share images and share text only from this percentage up: "more than 12% of
+   * startups" reads as an anti-brag, so a low rank stays on the page only.
+   */
+  shareRankMinPercent: int(0, 100, 50),
+  /** Share clicks counted per visitor IP per day (lib/usage/daily.ts); the rest are ignored. */
+  sharesPerIpPerDay: int(0, 10_000, 30),
 });
 export type Limits = z.infer<typeof limitsSchema>;
 
@@ -91,6 +98,8 @@ const ENV_NAMES: Record<keyof Limits, string> = {
   viewsPerIpPerDay: 'WRAPPED_VIEWS_PER_IP_PER_DAY',
   retentionDays: 'WRAPPED_RETENTION_DAYS',
   compareMinStartups: 'WRAPPED_COMPARE_MIN',
+  shareRankMinPercent: 'WRAPPED_SHARE_RANK_MIN_PERCENT',
+  sharesPerIpPerDay: 'WRAPPED_SHARES_PER_IP_PER_DAY',
 };
 
 /** Reads limits from the environment; empty variables fall back to the defaults. Throws on invalid values. */

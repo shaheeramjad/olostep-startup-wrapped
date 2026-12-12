@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import type { Comparison } from '@/lib/compare';
 import type { Wrapped } from '@/lib/pipeline/types';
 import { firstSentence, shortDomain } from '@/lib/share/text';
 import { color } from '@/lib/theme/tokens';
@@ -217,7 +218,19 @@ function roastLine(wrapped: Wrapped): string | null {
   return wrapped.cards.roast.status === 'ok' ? firstSentence(wrapped.cards.roast.data.roast) : null;
 }
 
-export function LandscapeImage({ wrapped, assets }: { wrapped: Wrapped; assets: Assets }) {
+/** "Shipped more than 95% of the 40 startups we’ve wrapped", for a rank that flatters (bragRank). */
+const rankLine = (rank: Comparison) =>
+  `Shipped more than ${rank.percent}% of the ${rank.others.toLocaleString('en-US')} startups we’ve wrapped`;
+
+export function LandscapeImage({
+  wrapped,
+  assets,
+  rank = null,
+}: {
+  wrapped: Wrapped;
+  assets: Assets;
+  rank?: Comparison | null;
+}) {
   const roast = roastLine(wrapped);
   return (
     <div
@@ -239,8 +252,21 @@ export function LandscapeImage({ wrapped, assets }: { wrapped: Wrapped; assets: 
         label={18}
       >
         <div style={{ display: 'flex', flexDirection: 'column', marginTop: 28 }}>
-          <Hook wrapped={wrapped} number={170} label={40} />
+          <Hook wrapped={wrapped} number={rank ? 150 : 170} label={40} />
         </div>
+        {rank && (
+          <span
+            style={{
+              fontFamily: SANS,
+              fontWeight: 500,
+              fontSize: 22,
+              color: color.primaryPressed,
+              marginTop: 14,
+            }}
+          >
+            {rankLine(rank)}
+          </span>
+        )}
         {roast && (
           <span
             style={{
@@ -282,9 +308,10 @@ export function LandscapeImage({ wrapped, assets }: { wrapped: Wrapped; assets: 
 }
 
 /** Up to three supporting facts for the story image, skipping the one already used as the hook. */
-function storyFacts(wrapped: Wrapped): [string, string][] {
+function storyFacts(wrapped: Wrapped, rank: Comparison | null): [string, string][] {
   const { shipped, words, ai, mentions } = wrapped.cards;
   const facts: [string, string][] = [];
+  if (rank) facts.push(['Shipped more than', `${rank.percent}% of startups`]);
   if (shipped.status === 'ok' && !wrapped.hook.label.startsWith('things shipped') && shipped.data.total > 0) {
     facts.push(['Shipped', `${shipped.data.estimated ? 'about ' : ''}${shipped.data.total}`]);
   }
@@ -299,9 +326,17 @@ function storyFacts(wrapped: Wrapped): [string, string][] {
   return facts.slice(0, 3);
 }
 
-export function StoryImage({ wrapped, assets }: { wrapped: Wrapped; assets: Assets }) {
+export function StoryImage({
+  wrapped,
+  assets,
+  rank = null,
+}: {
+  wrapped: Wrapped;
+  assets: Assets;
+  rank?: Comparison | null;
+}) {
   const roast = roastLine(wrapped);
-  const facts = storyFacts(wrapped);
+  const facts = storyFacts(wrapped, rank);
   return (
     <div
       style={{

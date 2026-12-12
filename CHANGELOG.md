@@ -20,6 +20,17 @@ Breaking changes come with an **Upgrade note**.
 
 ### Added
 
+- Share loop fixes: "Share on X" now tags @olostep (the share reward needs the tag) and, when the
+  startup ranks in the top half, adds "Shipped more than N% of the M startups wrapped so far".
+  "Share on LinkedIn" copies a caption first and says how to tag Olostep, since LinkedIn's share
+  link can't carry text. A share click opens the reward form.
+- The rank also goes on both share images when it is 50% or more (`WRAPPED_SHARE_RANK_MIN_PERCENT`);
+  a lower rank stays on the page only.
+- Share clicks by button (`x`, `linkedin`, `native`, `copy`, `image`, `story`) in the admin usage
+  endpoint as `shares` (`POST /api/shares`; at most 30 per visitor a day,
+  `WRAPPED_SHARES_PER_IP_PER_DAY`).
+- A "Wrap your startup" bar on Wrapped pages for visitors who arrived from a shared link.
+- The home page has a share image and `twitter:site`, so a shared home link shows a card.
 - Wrapped page views by channel: the admin usage endpoint now has `views`, counting visits that
   landed on a Wrapped page (`x`, `linkedin`, `dm`...), whether or not they made one, so you can see
   if a DM or post was opened. Sent once per visit; at most 30 per visitor a day
