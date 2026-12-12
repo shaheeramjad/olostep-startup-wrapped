@@ -16,6 +16,7 @@ export class MemoryStore implements Store {
   private readonly counters = new Map<string, Entry<number>>();
   private readonly boards = new Map<string, Entry<Map<string, number>>>();
   private readonly claims = new Map<string, Entry<ShareClaim>>();
+  private readonly boardSlugs = new Map<string, Entry<string>>();
   readonly kind = 'memory' as const;
 
   constructor(private readonly now: () => number = Date.now) {}
@@ -91,6 +92,21 @@ export class MemoryStore implements Store {
   async rankScore(board: string, score: number) {
     const scores = [...(this.read(this.boards, board)?.values() ?? [])];
     return { below: scores.filter((s) => s < score).length, total: scores.length };
+  }
+
+  async topScores(board: string, count: number) {
+    return [...(this.read(this.boards, board)?.entries() ?? [])]
+      .map(([member, score]) => ({ member, score }))
+      .sort((a, b) => b.score - a.score || b.member.localeCompare(a.member))
+      .slice(0, Math.max(0, count));
+  }
+
+  async setBoardSlug(board: string, member: string, slug: string, ttlSeconds: number) {
+    this.write(this.boardSlugs, `${board}:${member}`, slug, ttlSeconds);
+  }
+
+  async getBoardSlugs(board: string, members: readonly string[]) {
+    return members.map((member) => this.read(this.boardSlugs, `${board}:${member}`));
   }
 
   async putClaim(claim: ShareClaim, ttlSeconds: number) {

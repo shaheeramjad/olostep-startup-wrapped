@@ -4,7 +4,9 @@ import { EndpointChip } from '@/components/ui/EndpointChip';
 import { Receipt } from '@/components/ui/Receipt';
 import { Stamp } from '@/components/ui/Stamp';
 import { ui } from '@/components/ui/styles';
-import { startupsWrapped } from '@/lib/compare';
+import { startupsWrapped, topShippers } from '@/lib/compare';
+import { boardHidden } from '@/lib/config/app';
+import { TopShippers } from '@/components/TopShippers';
 import { DEFAULT_LIMITS } from '@/lib/config/limits';
 import { services } from '@/lib/jobs/container';
 import { wrappedYear } from '@/lib/pipeline/year';
@@ -81,12 +83,13 @@ function ExampleReceipt() {
 
 export default async function Home() {
   const app = services();
-  const wrappedCount = await startupsWrapped(
-    app.store,
-    wrappedYear(app.now()),
-    app.limits.compareMinStartups,
-    app.logger,
-  );
+  const year = wrappedYear(app.now());
+  const wrappedCount = await startupsWrapped(app.store, year, app.limits.compareMinStartups, app.logger);
+  // The board shows once there are enough startups for it to mean something, like the count above.
+  const board =
+    wrappedCount === null
+      ? []
+      : await topShippers(app.store, year, app.limits.boardSize, boardHidden(), app.logger);
   return (
     <>
       <section
@@ -117,6 +120,8 @@ export default async function Home() {
         </div>
         <ExampleReceipt />
       </section>
+
+      <TopShippers rows={board} year={year} />
 
       <section
         id="how-it-works"

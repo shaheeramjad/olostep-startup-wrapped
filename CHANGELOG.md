@@ -20,6 +20,10 @@ Breaking changes come with an **Upgrade note**.
 
 ### Added
 
+- "Top shippers of 2026" board on the home page: the startups we've wrapped that shipped the
+  most this year, each linked to its Wrapped (top 20, `WRAPPED_BOARD_SIZE`; hide a domain with
+  `WRAPPED_BOARD_HIDE`). Shows once enough startups are wrapped, like the count. The daily-limit
+  screen now points to it.
 - Share loop fixes: "Share on X" now tags @olostep (the share reward needs the tag) and, when the
   startup ranks in the top half, adds "Shipped more than N% of the M startups wrapped so far".
   "Share on LinkedIn" copies a caption first and says how to tag Olostep, since LinkedIn's share

@@ -73,6 +73,8 @@ export const limitsSchema = z.object({
    * startups" reads as an anti-brag, so a low rank stays on the page only.
    */
   shareRankMinPercent: int(0, 100, 50),
+  /** Startups on the home page's "Top shippers" board (0 hides it). */
+  boardSize: int(0, 100, 20),
   /** Share clicks counted per visitor IP per day (lib/usage/daily.ts); the rest are ignored. */
   sharesPerIpPerDay: int(0, 10_000, 30),
 });
@@ -100,6 +102,7 @@ const ENV_NAMES: Record<keyof Limits, string> = {
   compareMinStartups: 'WRAPPED_COMPARE_MIN',
   shareRankMinPercent: 'WRAPPED_SHARE_RANK_MIN_PERCENT',
   sharesPerIpPerDay: 'WRAPPED_SHARES_PER_IP_PER_DAY',
+  boardSize: 'WRAPPED_BOARD_SIZE',
 };
 
 /** Reads limits from the environment; empty variables fall back to the defaults. Throws on invalid values. */

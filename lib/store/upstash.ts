@@ -16,6 +16,12 @@ export interface RedisLike {
   zadd(key: string, score: { score: number; member: string }): Promise<number | null>;
   zcount(key: string, min: number | string, max: number | string): Promise<number>;
   zcard(key: string): Promise<number>;
+  zrange(
+    key: string,
+    min: number,
+    max: number,
+    options: { rev: true; withScores: true },
+  ): Promise<(string | number)[]>;
   rpush(key: string, ...values: string[]): Promise<number>;
   lrange<T = string>(key: string, start: number, end: number): Promise<T[]>;
 }
@@ -125,6 +131,30 @@ export class UpstashStore implements Store {
       this.redis.zcard(key),
     ]);
     return { below, total };
+  }
+
+  async topScores(board: string, count: number) {
+    if (count <= 0) return [];
+    // Flat [member, score, member, score, ...], highest first.
+    const flat = await this.redis.zrange(this.key('board', board), 0, count - 1, {
+      rev: true,
+      withScores: true,
+    });
+    const out: { member: string; score: number }[] = [];
+    for (let i = 0; i + 1 < flat.length; i += 2) {
+      out.push({ member: String(flat[i]), score: Number(flat[i + 1]) });
+    }
+    return out;
+  }
+
+  async setBoardSlug(board: string, member: string, slug: string, ttlSeconds: number) {
+    await this.redis.set(this.key('boardslug', board, member), slug, { ex: ttlSeconds });
+  }
+
+  async getBoardSlugs(board: string, members: readonly string[]) {
+    if (members.length === 0) return [];
+    const values = await this.redis.mget<string>(...members.map((m) => this.key('boardslug', board, m)));
+    return values.map((v) => (typeof v === 'string' ? v : null));
   }
 
   async getCounters(keys: readonly string[]) {

@@ -21,3 +21,21 @@ export function siteUrl(env: Readonly<Record<string, string | undefined>> = proc
   if (vercel) return `https://${vercel}`;
   return `http://localhost:${env.PORT ?? 3000}`;
 }
+
+/**
+ * Domains kept off the "Top shippers" board (`WRAPPED_BOARD_HIDE`, comma-separated), for a startup
+ * that asks to be left off. Set on the host rather than in the code.
+ */
+export function boardHidden(env: Readonly<Record<string, string | undefined>> = process.env): Set<string> {
+  return new Set(
+    (env.WRAPPED_BOARD_HIDE ?? '')
+      .split(',')
+      .map((d) =>
+        d
+          .trim()
+          .toLowerCase()
+          .replace(/^www\./, ''),
+      )
+      .filter(Boolean),
+  );
+}

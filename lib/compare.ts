@@ -22,10 +22,64 @@ const BOARD_TTL_SECONDS = 400 * 24 * 60 * 60;
 const board = (year: number) => `shipped:${year}`;
 
 /** Puts a finished Wrapped's shipped count on its year's board. No count, nothing to add. */
-export async function recordShipped(store: Store, wrapped: Wrapped): Promise<void> {
+export async function recordShipped(store: Store, wrapped: Wrapped, slug?: string): Promise<void> {
   const shipped = wrapped.cards.shipped;
   if (shipped.status !== 'ok') return;
   await store.setScore(board(wrapped.year), wrapped.site.domain, shipped.data.total, BOARD_TTL_SECONDS);
+  if (slug) await store.setBoardSlug(board(wrapped.year), wrapped.site.domain, slug, BOARD_TTL_SECONDS);
+}
+
+/** One row of the "Top shippers" board. */
+export interface BoardRow {
+  domain: string;
+  name: string;
+  slug: string;
+  total: number;
+  approximate: boolean;
+}
+
+/**
+ * The startups that shipped most this year, highest first, each linked to its latest Wrapped.
+ * Skips hidden domains and entries whose Wrapped is gone. Never fails the page: errors mean [].
+ */
+export async function topShippers(
+  store: Store,
+  year: number,
+  count: number,
+  hidden: ReadonlySet<string>,
+  logger?: Logger,
+): Promise<BoardRow[]> {
+  if (count <= 0) return [];
+  try {
+    // A few spare entries, for hidden or expired ones.
+    const top = (await store.topScores(board(year), count + hidden.size + 10)).filter(
+      (entry) => !hidden.has(entry.member) && entry.score > 0,
+    );
+    const linked = await store.getBoardSlugs(
+      board(year),
+      top.map((entry) => entry.member),
+    );
+    // Wraps made before slugs were kept on the board: fall back to the domain's latest pointer.
+    const slugs = await Promise.all(top.map((entry, i) => linked[i] ?? store.getLatestSlug(entry.member)));
+    const records = await Promise.all(slugs.map((slug) => (slug ? store.getRecord(slug) : null)));
+    const rows: BoardRow[] = [];
+    records.forEach((record, i) => {
+      const entry = top[i];
+      const shipped = record?.wrapped?.cards.shipped;
+      if (!entry || !record?.wrapped || record.status !== 'complete' || shipped?.status !== 'ok') return;
+      rows.push({
+        domain: entry.member,
+        name: record.wrapped.profile.name || entry.member,
+        slug: record.slug,
+        total: entry.score,
+        approximate: shipped.data.estimated,
+      });
+    });
+    return rows.slice(0, count);
+  } catch (error) {
+    logger?.warn('board unavailable', { error: error instanceof Error ? error.message : String(error) });
+    return [];
+  }
 }
 
 /**

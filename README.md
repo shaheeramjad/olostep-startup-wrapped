@@ -156,6 +156,8 @@ Every variable is in [`.env.example`](.env.example).
 | `WRAPPED_VIEWS_PER_IP_PER_DAY`                       |               | `30`               | Wrapped page views counted per visitor a day (`0` turns view counting off)  |
 | `WRAPPED_SHARES_PER_IP_PER_DAY`                      |               | `30`               | Share clicks counted per visitor a day (`0` turns share counting off)       |
 | `WRAPPED_SHARE_RANK_MIN_PERCENT`                     |               | `50`               | Lowest rank (percent) shown on share images and share text                  |
+| `WRAPPED_BOARD_SIZE`                                 |               | `20`               | Startups on the home page "Top shippers" board (`0` hides it)               |
+| `WRAPPED_BOARD_HIDE`                                 |               | (none)             | Comma-separated domains kept off the board                                  |
 | `WRAPPED_COMPARE_MIN`                                |               | `25`               | Other startups needed before "more than N% of startups we’ve wrapped" shows |
 | `WRAPPED_DEADLINE_SECONDS`                           |               | `240`              | The Wrapped finishes within this, with whatever cards are ready             |
 | `BLOCKED_DOMAINS`                                    |               |                    | Extra domains to refuse, comma-separated                                    |

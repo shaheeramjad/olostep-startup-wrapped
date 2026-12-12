@@ -34,10 +34,14 @@ function LimitPanel({
       <h2 className="mt-4 font-serif text-[32px] leading-none text-heading">{LIMIT_TITLES[status.code]}</h2>
       <p className="mt-2 max-w-[52ch] text-text">{status.message}</p>
       <p className="mt-2 max-w-[52ch] text-text">
-        The whole app is open source: with your own Olostep key there are no limits but your credits.
+        Meanwhile, the startups that shipped the most this year have their receipts ready. The whole app is
+        also open source: with your own Olostep key there are no limits but your credits.
       </p>
       <div className="mt-6 flex flex-wrap gap-3">
-        <a href={LINKS.repo} className={ui.buttonPrimary}>
+        <a href="/#top-shippers" className={ui.buttonPrimary}>
+          See the top shippers
+        </a>
+        <a href={LINKS.repo} className={ui.buttonSecondary}>
           Run your own copy
         </a>
         {status.code === 'rate_limited' && (

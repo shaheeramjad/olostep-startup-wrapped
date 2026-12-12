@@ -272,7 +272,7 @@ export async function executeJob(
       await save({ ...record, status: 'complete', wrapped: result.value, updatedAt });
       if (!isWorthCaching(result.value)) await store.clearLatestSlug(record.domain);
       // For "more than N% of startups we've wrapped". A failed write only costs that line.
-      await recordShipped(store, result.value).catch((error: unknown) => {
+      await recordShipped(store, result.value, record.slug).catch((error: unknown) => {
         logger.error('comparison write failed', {
           slug: record.slug,
           error: error instanceof Error ? error.message : String(error),

@@ -124,6 +124,12 @@ class FakeRedis implements RedisLike {
   async zcard(key: string) {
     return this.board(key).size;
   }
+  async zrange(key: string, min: number, max: number) {
+    return [...this.board(key).entries()]
+      .sort((a, b) => b[1] - a[1])
+      .slice(min, max + 1)
+      .flat();
+  }
   async rpush(key: string, ...values: string[]) {
     const list = (this.data.get(key) as string[] | undefined) ?? [];
     list.push(...values);
@@ -148,6 +154,21 @@ const record: WrappedRecord = {
 };
 
 describe('UpstashStore', () => {
+  test('board: top scores highest first and linked slugs', async () => {
+    const redis = new FakeRedis();
+    const store = new UpstashStore(redis);
+    await store.setScore('shipped:2026', 'a.dev', 5, 60);
+    await store.setScore('shipped:2026', 'b.dev', 50, 60);
+    await store.setScore('shipped:2026', 'c.dev', 20, 60);
+    expect(await store.topScores('shipped:2026', 2)).toEqual([
+      { member: 'b.dev', score: 50 },
+      { member: 'c.dev', score: 20 },
+    ]);
+    expect(await store.topScores('shipped:2026', 0)).toEqual([]);
+    await store.setBoardSlug('shipped:2026', 'b.dev', 'b-dev-1', 60);
+    expect(await store.getBoardSlugs('shipped:2026', ['b.dev', 'c.dev'])).toEqual(['b-dev-1', null]);
+  });
+
   test('records, latest pointer, locks and counters, all under the prefix', async () => {
     const redis = new FakeRedis();
     const store = new UpstashStore(redis, 'test');

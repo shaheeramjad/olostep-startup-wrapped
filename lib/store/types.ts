@@ -66,6 +66,12 @@ export interface Store {
   setScore(board: string, member: string, score: number, ttlSeconds: number): Promise<void>;
   /** How many members score strictly below `score`, and how many there are in all. */
   rankScore(board: string, score: number): Promise<{ below: number; total: number }>;
+  /** The `count` highest scores, highest first. */
+  topScores(board: string, count: number): Promise<{ member: string; score: number }[]>;
+  /** Which Wrapped a board entry links to (kept as long as the board). */
+  setBoardSlug(board: string, member: string, slug: string, ttlSeconds: number): Promise<void>;
+  /** The linked slugs, null where none was kept, in the order of `members`. */
+  getBoardSlugs(board: string, members: readonly string[]): Promise<(string | null)[]>;
   /** Saves a claim; a new id is also added to the list of claims, in the order received. */
   putClaim(claim: ShareClaim, ttlSeconds: number): Promise<void>;
   getClaim(id: string): Promise<ShareClaim | null>;

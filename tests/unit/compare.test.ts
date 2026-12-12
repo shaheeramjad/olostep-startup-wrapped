@@ -1,5 +1,12 @@
 import { describe, expect, test } from 'vitest';
-import { compareShipped, comparison, comparisonText, recordShipped } from '../../lib/compare';
+import {
+  bragRank,
+  compareShipped,
+  comparison,
+  comparisonText,
+  recordShipped,
+  topShippers,
+} from '../../lib/compare';
 import type { Wrapped } from '../../lib/pipeline/types';
 import { MemoryStore } from '../../lib/store/memory';
 import type { Store } from '../../lib/store/types';
@@ -7,6 +14,7 @@ import type { Store } from '../../lib/store/types';
 function wrapped(domain: string, total: number | null, year = 2026): Wrapped {
   return {
     year,
+    profile: { name: domain.split('.')[0]?.toUpperCase() },
     site: { url: `https://${domain}`, hostname: domain, domain },
     cards: {
       shipped:
@@ -73,5 +81,63 @@ describe('the shipped board', () => {
     const logger = { warn: (msg: string) => warnings.push(msg) } as never;
     expect(await compareShipped(store, wrapped('me.dev', 30), 1, logger)).toBeNull();
     expect(warnings).toEqual(['comparison unavailable']);
+  });
+});
+
+describe('top shippers board', () => {
+  const put = async (store: MemoryStore, domain: string, total: number, slug: string, link = true) => {
+    const w = wrapped(domain, total);
+    await store.putRecord(
+      {
+        slug,
+        domain,
+        url: `https://${domain}`,
+        status: 'complete',
+        createdAt: '',
+        updatedAt: '',
+        steps: {},
+        input: {},
+        wrapped: w,
+      },
+      3600,
+    );
+    await recordShipped(store, w, link ? slug : undefined);
+  };
+
+  test('highest first, linked to each Wrapped, hidden domains left off', async () => {
+    const store = new MemoryStore();
+    await put(store, 'a.dev', 10, 'a-dev-1');
+    await put(store, 'b.dev', 90, 'b-dev-1');
+    await put(store, 'c.dev', 50, 'c-dev-1');
+    await put(store, 'zero.dev', 0, 'zero-dev-1');
+    const rows = await topShippers(store, 2026, 2, new Set(['b.dev']));
+    expect(rows).toEqual([
+      { domain: 'c.dev', name: 'C', slug: 'c-dev-1', total: 50, approximate: false },
+      { domain: 'a.dev', name: 'A', slug: 'a-dev-1', total: 10, approximate: false },
+    ]);
+    expect(await topShippers(store, 2026, 0, new Set())).toEqual([]);
+  });
+
+  test('older entries fall back to the latest pointer; ones with no Wrapped left are skipped', async () => {
+    const store = new MemoryStore();
+    await put(store, 'old.dev', 30, 'old-dev-1', false);
+    await store.setLatestSlug('old.dev', 'old-dev-1', 3600);
+    await recordShipped(store, wrapped('gone.dev', 99));
+    const rows = await topShippers(store, 2026, 5, new Set());
+    expect(rows.map((r) => r.slug)).toEqual(['old-dev-1']);
+  });
+
+  test('a store error means no board, not a broken page', async () => {
+    const store = {
+      topScores: async () => {
+        throw new Error('redis down');
+      },
+    } as unknown as Store;
+    expect(await topShippers(store, 2026, 5, new Set())).toEqual([]);
+  });
+
+  test('only a rank that flatters is worth posting', () => {
+    expect(bragRank({ percent: 50, others: 30 }, 50)).toEqual({ percent: 50, others: 30 });
+    expect(bragRank({ percent: 49, others: 30 }, 50)).toBeNull();
   });
 });
