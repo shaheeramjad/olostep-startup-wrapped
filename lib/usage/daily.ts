@@ -1,6 +1,6 @@
 import type { Wrapped } from '../pipeline/types';
 import type { Store } from '../store/types';
-import { ENTRIES, SOURCES, type Origin } from './source';
+import { ENTRIES, SOURCES, type Origin, type Source } from './source';
 
 /**
  * Per-day totals for the admin endpoint and the daily cap: Wrapped started, completed and failed,
@@ -46,6 +46,25 @@ export async function recordStarted(store: Store, now: Date, origin?: Origin): P
   ]);
 }
 
+/**
+ * Counts one visit that landed on a Wrapped page, by channel: shows whether a DM or a post was
+ * opened even when nobody made a new Wrapped. At most `perIpPerDay` per visitor (salted IP hash),
+ * so one person reloading cannot inflate it. Returns whether it was counted.
+ */
+export async function recordView(
+  store: Store,
+  now: Date,
+  source: Source,
+  visitor: { key: string; perIpPerDay: number },
+): Promise<boolean> {
+  const day = utcDay(now);
+  if (visitor.perIpPerDay <= 0) return false;
+  const seen = await store.increment(`views:${day}:ip:${visitor.key}`, 1, CAP_KEEP_SECONDS);
+  if (seen > visitor.perIpPerDay) return false;
+  await store.increment(key(day, `view:${source}`), 1, KEEP_SECONDS);
+  return true;
+}
+
 export async function recordFinished(
   store: Store,
   now: Date,
@@ -73,6 +92,8 @@ export interface DayUsage {
   sources: Partial<Record<(typeof SOURCES)[number], number>>;
   /** New Wrapped by first page: `receipt` = made after opening someone else's shared Wrapped. */
   entries: Partial<Record<(typeof ENTRIES)[number], number>>;
+  /** Visits that landed on a Wrapped page, by channel (opened, whether or not they made one). */
+  views: Partial<Record<(typeof SOURCES)[number], number>>;
 }
 
 export async function readUsage(store: Store, now: Date, days: number): Promise<DayUsage[]> {
@@ -85,6 +106,7 @@ export async function readUsage(store: Store, now: Date, days: number): Promise<
     'llm_microusd',
     ...SOURCES.map((s) => `src:${s}`),
     ...ENTRIES.map((e) => `entry:${e}`),
+    ...SOURCES.map((s) => `view:${s}`),
   ];
   const per = names.length + 1;
   const values = await store.getCounters(
@@ -107,6 +129,10 @@ export async function readUsage(store: Store, now: Date, days: number): Promise<
       capUsed: row[per - 1] ?? 0,
       sources: nonZero(SOURCES, row.slice(5, 5 + SOURCES.length)),
       entries: nonZero(ENTRIES, row.slice(5 + SOURCES.length, 5 + SOURCES.length + ENTRIES.length)),
+      views: nonZero(
+        SOURCES,
+        row.slice(5 + SOURCES.length + ENTRIES.length, 5 + 2 * SOURCES.length + ENTRIES.length),
+      ),
     };
   });
 }

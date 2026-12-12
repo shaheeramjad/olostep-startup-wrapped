@@ -60,6 +60,8 @@ export const limitsSchema = z.object({
   dailyNewWrapped: int(0, 100_000, 100),
   perIpPerHour: int(0, 1_000, 3),
   cacheDays: int(0, 90, 7),
+  /** Wrapped page views counted per visitor IP per day (lib/usage/daily.ts); the rest are ignored. */
+  viewsPerIpPerDay: int(0, 10_000, 30),
   retentionDays: int(1, 3_650, 90),
   /**
    * "You shipped more than N% of startups we've wrapped" shows once this many other startups
@@ -86,6 +88,7 @@ const ENV_NAMES: Record<keyof Limits, string> = {
   dailyNewWrapped: 'WRAPPED_DAILY_CAP',
   perIpPerHour: 'WRAPPED_PER_IP_PER_HOUR',
   cacheDays: 'WRAPPED_CACHE_DAYS',
+  viewsPerIpPerDay: 'WRAPPED_VIEWS_PER_IP_PER_DAY',
   retentionDays: 'WRAPPED_RETENTION_DAYS',
   compareMinStartups: 'WRAPPED_COMPARE_MIN',
 };

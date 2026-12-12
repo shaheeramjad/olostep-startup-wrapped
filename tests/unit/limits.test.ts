@@ -13,6 +13,7 @@ import {
   readUsage,
   recordFinished,
   recordStarted,
+  recordView,
   releaseDailySlot,
   reserveDailySlot,
   utcDay,
@@ -243,10 +244,25 @@ describe('daily usage and cap', () => {
       capUsed: 0,
       sources: {},
       entries: {},
+      views: {},
     });
     expect(yesterday?.day).toBe('2026-12-01');
     expect(utcDay(new Date('2026-12-02T23:59:59-05:00'))).toBe('2026-12-03');
   });
+});
+
+test('Wrapped page views are counted by channel, at most N per visitor a day', async () => {
+  const store = new MemoryStore(() => NOW.getTime());
+  const founder = { key: 'a1', perIpPerDay: 2 };
+  expect(await recordView(store, NOW, 'dm', founder)).toBe(true);
+  expect(await recordView(store, NOW, 'dm', founder)).toBe(true);
+  // A third reload by the same visitor is ignored.
+  expect(await recordView(store, NOW, 'dm', founder)).toBe(false);
+  expect(await recordView(store, NOW, 'x', { key: 'b2', perIpPerDay: 2 })).toBe(true);
+  // WRAPPED_VIEWS_PER_IP_PER_DAY=0 turns counting off.
+  expect(await recordView(store, NOW, 'x', { key: 'c3', perIpPerDay: 0 })).toBe(false);
+  const [today] = await readUsage(store, NOW, 1);
+  expect(today).toMatchObject({ views: { dm: 2, x: 1 }, started: 0 });
 });
 
 describe('limits in startWrapped', () => {

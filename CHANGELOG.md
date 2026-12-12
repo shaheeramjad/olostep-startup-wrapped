@@ -20,6 +20,10 @@ Breaking changes come with an **Upgrade note**.
 
 ### Added
 
+- Wrapped page views by channel: the admin usage endpoint now has `views`, counting visits that
+  landed on a Wrapped page (`x`, `linkedin`, `dm`...), whether or not they made one, so you can see
+  if a DM or post was opened. Sent once per visit; at most 30 per visitor a day
+  (`WRAPPED_VIEWS_PER_IP_PER_DAY`); only counts, no names or IPs.
 - Where wraps come from: each new Wrapped is counted by channel (`?ref=` or `utm_source` on the
   link, else the referring site: x, linkedin, whatsapp, dm, email, community, other, direct) and by
   first page (`receipt` = made after opening someone's shared Wrapped). Shown per day in
