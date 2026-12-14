@@ -14,7 +14,7 @@ export function RivalPanel({ wrapped }: { wrapped: Wrapped }) {
   const ai = wrapped.cards.ai;
   const named = ai.status === 'ok' ? ai.data.topCompetitors.slice(0, 3).map((c) => c.name) : [];
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center">
       <div>
         <p className={ui.mono}>Wrap a rival</p>
         <h2 id="rival-title" className={`${ui.title} mt-2`}>
